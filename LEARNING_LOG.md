@@ -28,3 +28,15 @@ This journal tracks every forensic audit, frame-by-frame discovery, tool upgrade
 - [ ] Benchmark **Jolteon** (Sculta's companion zero-GPU PBR renderer) vs headless Chrome Three.js for faster high-detail 3D lighting passes.
 - [ ] Audit English documentary peers (`Fern`, `LEMMiNO`, `RealLifeLore`, `Neo`, `Veritasium`) to extract English-market retention curves & chapter-card upgrades.
 - [ ] Test **Gemini native expressive studio TTS** vs `edge-tts` AndrewMultilingual for dramatic Cold Open hooks.
+
+---
+
+## Session 001b — 2026-12-14 (Episode 01 Live Production Calibration)
+
+### Live Field Lessons Caught During Episode 01 (*Why Burj Khalifa's Future Is in Danger*)
+1. **`edge-tts` Pronunciation Hygiene:** Avoid hyphenated syllables inside `pronunciation_map` (e.g., use `"Burge Kaleefa"` instead of `"Burge Kah-lee-fah"`) so neural prosody flows seamlessly without micro-pauses.
+2. **`Sculta-Pipe` List Comprehensions:** Multi-axis grids must use a single `for i in range(n)` loop with `i % cols` and `floor(i / cols)` (nested `for ... for ...` is unsupported); prefer sliced `torus(...)` over tight-radius `arc_tube(...)` for clean miter-free airflow ribbons.
+3. **Offline Three.js Vendor Lock:** Bundled `three.module.min.js` + `GLTFLoader.js` + `BufferGeometryUtils.js` (`v0.169.0`) inside `resources/vendor/` so headless Chrome 3D renders run 100% offline with zero CDN stalls.
+4. **Dynamic Badge Sizing:** Biography/dossier card badges must always compute width dynamically from `ctx.measureText(...) + padding` so longer labels never clip past the yellow pill.
+5. **Google Flow Credit Discipline:** Produced a full `14:59` hybrid documentary with `4` `2K` `Nano Banana 3` artworks (`0` credits) + `12` `Veo 3.1 - Lite` (`720p · 8s · x1`) AI cinema clips for just **`120` credits total** (preserving `~760/880` credits).
+
