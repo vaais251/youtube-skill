@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Zem-English High-CTR Thumbnail Template (1280x720)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; position: relative; font-family: 'Impact', 'Arial Black', sans-serif; }
+  #bg { position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; filter: contrast(1.08) saturate(1.12); }
+  #scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(4,8,10,0.88) 0%, rgba(4,8,10,0.68) 34%, rgba(4,8,10,0.16) 58%, rgba(4,8,10,0.04) 100%),
+                radial-gradient(ellipse at 65% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.52) 100%);
+  }
+  #stack {
+    position: absolute; left: 48px; top: 50%; transform: translateY(-50%);
+    width: 560px; display: flex; flex-direction: column; gap: 10px; z-index: 5;
+  }
+  .badge {
+    display: inline-block; align-self: flex-start;
+    padding: 8px 20px; font-size: 46px; line-height: 1; letter-spacing: 1px;
+    text-transform: uppercase; border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+  }
+  .badge.red { background: #E51A1A; color: #FFFFFF; }
+  .badge.yellow { background: #FFD400; color: #0A0C0E; }
+  .line {
+    font-size: 112px; line-height: 0.94; letter-spacing: 1px; text-transform: uppercase;
+    -webkit-text-stroke: 4px #000; paint-order: stroke fill;
+    text-shadow: 0 10px 26px rgba(0,0,0,0.92), 0 4px 0 #000;
+  }
+  .line.white { color: #FFFFFF; }
+  .line.yellow { color: #FFD400; }
+  .line.red { color: #FF2B2B; }
+  #arrow-svg { position: absolute; inset: 0; width: 1280px; height: 720px; z-index: 6; pointer-events: none; }
+</style>
+</head>
+<body>
+  <img id="bg" src="" alt="" />
+  <div id="scrim"></div>
+  <div id="stack"></div>
+  <svg id="arrow-svg" viewBox="0 0 1280 720"></svg>
+<script>
+  const p = new URLSearchParams(location.search);
+  const bg = p.get('bg');
+  if (bg) document.getElementById('bg').src = bg;
+
+  const align = p.get('align') || 'left';
+  const stack = document.getElementById('stack');
+  if (align === 'top') {
+    stack.style.left = '0'; stack.style.width = '1280px'; stack.style.top = '34px';
+    stack.style.transform = 'none'; stack.style.alignItems = 'center'; stack.style.textAlign = 'center';
+    document.getElementById('scrim').style.background =
+      'linear-gradient(180deg, rgba(4,8,10,0.88) 0%, rgba(4,8,10,0.52) 34%, rgba(4,8,10,0.06) 62%, rgba(4,8,10,0.28) 100%)';
+  }
+
+  const badgeText = p.get('badge') || '';
+  const badgeStyle = p.get('badgeStyle') || 'red';
+  if (badgeText) {
+    const b = document.createElement('div');
+    b.className = `badge ${badgeStyle}`;
+    b.textContent = badgeText;
+    if (align === 'top') b.style.alignSelf = 'center';
+    stack.appendChild(b);
+  }
+
+  const lines = JSON.parse(p.get('lines') || '[]');
+  const baseSize = Number(p.get('size') || 112);
+  for (const ln of lines) {
+    const d = document.createElement('div');
+    d.className = `line ${ln.color || 'white'}`;
+    d.style.fontSize = `${ln.size || baseSize}px`;
+    if (ln.box) {
+      d.style.background = ln.box === 'red' ? '#E51A1A' : '#FFD400';
+      d.style.color = ln.box === 'red' ? '#FFFFFF' : '#0A0C0E';
+      d.style.webkitTextStroke = '0px transparent';
+      d.style.textShadow = 'none';
+      d.style.padding = '8px 20px';
+      d.style.display = 'inline-block';
+      d.style.alignSelf = align === 'top' ? 'center' : 'flex-start';
+      d.style.borderRadius = '6px';
+      d.style.boxShadow = '0 10px 26px rgba(0,0,0,0.7)';
+    }
+    d.textContent = ln.text || '';
+    stack.appendChild(d);
+  }
+
+  // Optional signature curved white-outlined crimson arrow: "x1,y1,cx,cy,x2,y2"
+  const arrowStr = p.get('arrow');
+  if (arrowStr) {
+    const [x1, y1, cx, cy, x2, y2] = arrowStr.split(',').map(Number);
+    const svg = document.getElementById('arrow-svg');
+    const ang = Math.atan2(y2 - cy, x2 - cx);
+    const headLen = 38;
+    const h1x = x2 - headLen * Math.cos(ang - 0.52);
+    const h1y = y2 - headLen * Math.sin(ang - 0.52);
+    const h2x = x2 - headLen * Math.cos(ang + 0.52);
+    const h2y = y2 - headLen * Math.sin(ang + 0.52);
+    const dPath = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+    const hPath = `M ${h1x} ${h1y} L ${x2} ${y2} L ${h2x} ${h2y} Z`;
+    svg.innerHTML = `
+      <defs>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.85"/>
+        </filter>
+      </defs>
+      <g filter="url(#sh)">
+        <path d="${dPath}" fill="none" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round"/>
+        <path d="${hPath}" fill="#E51A1A" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+        <path d="${dPath}" fill="none" stroke="#E51A1A" stroke-width="11" stroke-linecap="round"/>
+        <path d="${hPath}" fill="#E51A1A"/>
+      </g>
+    `;
+  }
+</script>
+</body>
+</html>

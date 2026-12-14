@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Sculta 3D Documentary Stage (1920x1080)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #071A14; }
+  #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  #hud { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<canvas id="hud" width="1920" height="1080"></canvas>
+
+<script type="module">
+import * as THREE from '/vendor/three.module.min.js';
+import { GLTFLoader } from '/vendor/GLTFLoader.js';
+
+const W = 1920, H = 1080;
+const glCanvas = document.getElementById('gl');
+const hudCanvas = document.getElementById('hud');
+const hud = hudCanvas.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, W / H, 0.05, 500);
+
+// Dramatic documentary 3-point cinema lighting
+const hemi = new THREE.HemisphereLight(0xdff5ff, 0x1a2824, 1.05);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff1d6, 2.35);
+key.position.set(14, 22, 16);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x38bdf8, 1.45);
+rim.position.set(-18, 10, -14);
+scene.add(rim);
+const fill = new THREE.DirectionalLight(0xf5c542, 0.72);
+fill.position.set(-10, -4, 12);
+scene.add(fill);
+
+let modelRoot = null;
+let gridHelper = null;
+let activeShot = null;
+
+function easeOut(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function drawBackgroundStyle(bg) {
+  const map = {
+    emerald_grid: ['#0F382B', '#061510', 0x267a5c, 0x103528],
+    obsidian_blueprint: ['#152536', '#070B10', 0x38bdf8, 0x102030],
+    earth_strata: ['#281E17', '#0D0A08', 0xd49c54, 0x2a1f16],
+  };
+  const [c0, c1, g1, g2] = map[bg] || map.emerald_grid;
+  document.body.style.background = `radial-gradient(circle at 52% 46%, ${c0}, ${c1} 76%)`;
+  if (gridHelper) { scene.remove(gridHelper); gridHelper = null; }
+  gridHelper = new THREE.GridHelper(32, 32, g1, g2);
+  gridHelper.material.opacity = 0.28;
+  gridHelper.material.transparent = true;
+  scene.add(gridHelper);
+}
+
+window.loadShot = async function(shot) {
+  activeShot = shot;
+  drawBackgroundStyle(shot.bg || 'emerald_grid');
+  if (modelRoot) { scene.remove(modelRoot); modelRoot = null; }
+
+  const loader = new GLTFLoader();
+  const gltf = await new Promise((res, rej) => loader.load(shot.glb_url, res, undefined, rej));
+  modelRoot = gltf.scene;
+
+  // Normalize bounding box to clean centered unit scale (~8 units tall/wide)
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+  const scale = (shot.scale || 7.2) / maxDim;
+  modelRoot.scale.setScalar(scale);
+  modelRoot.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+
+  // Add subtle edge wireframe highlights for ultra-crisp ZemTV/Fern technical CAD look
+  if (shot.edge_lines !== false) {
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: shot.edge_opacity ?? 0.22 });
+    modelRoot.traverse((obj) => {
+      if (obj.isMesh && obj.geometry) {
+        const edges = new THREE.EdgesGeometry(obj.geometry, 28);
+        const segs = new THREE.LineSegments(edges, lineMat);
+        obj.add(segs);
+      }
+    });
+  }
+
+  const wrapper = new THREE.Group();
+  wrapper.add(modelRoot);
+  modelRoot = wrapper;
+  scene.add(modelRoot);
+  if (gridHelper) gridHelper.position.y = -0.02;
+  window.renderAt(0);
+  return true;
+};
+
+function drawHud(t) {
+  hud.clearRect(0, 0, W, H);
+  if (!activeShot) return;
+  const dur = activeShot.dur || 6.0;
+  const p = easeOut(Math.min(1, t / 0.65));
+
+  // Soft cinematic edge vignette on HUD
+  const vig = hud.createRadialGradient(W / 2, H / 2, H * 0.36, W / 2, H / 2, W * 0.72);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.48)');
+  hud.fillStyle = vig;
+  hud.fillRect(0, 0, W, H);
+
+  // Top-left technical header
+  hud.save();
+  hud.globalAlpha = p;
+  let y = 76 + (1 - p) * 16;
+  if (activeShot.badge) {
+    hud.font = '800 18px "Segoe UI", Arial, sans-serif';
+    const bw = hud.measureText(activeShot.badge.toUpperCase()).width + 26;
+    hud.fillStyle = '#FFD400';
+    hud.fillRect(80, y - 24, bw, 32);
+    hud.fillStyle = '#08110E';
+    hud.fillText(activeShot.badge.toUpperCase(), 93, y - 2);
+    y += 50;
+  }
+  if (activeShot.title) {
+    hud.font = '900 50px "Impact", "Arial Black", sans-serif';
+    hud.fillStyle = '#FFFFFF';
+    hud.shadowColor = 'rgba(0,0,0,0.75)';
+    hud.shadowBlur = 16;
+    hud.fillText(activeShot.title.toUpperCase(), 80, y);
+    hud.shadowBlur = 0;
+    y += 34;
+  }
+  if (activeShot.subtitle) {
+    hud.font = '600 22px "Segoe UI", Arial, sans-serif';
+    hud.fillStyle = '#B8CAD6';
+    hud.fillText(activeShot.subtitle, 80, y);
+  }
+  hud.restore();
+
+  // Animated timed 2D callout cards + pointer pins
+  for (const c of (activeShot.callouts || [])) {
+    const cp = easeOut((t - (c.t || 0.5)) / 0.55);
+    if (cp <= 0.01) continue;
+    const x = c.x * W;
+    const y0 = c.y * H;
+    const col = c.color || '#FFD400';
+    hud.save();
+    hud.globalAlpha = cp;
+    // Pin dot + leader line
+    if (typeof c.px === 'number' && typeof c.py === 'number') {
+      const px = c.px * W, py = c.py * H;
+      hud.strokeStyle = col;
+      hud.lineWidth = 3;
+      hud.beginPath();
+      hud.moveTo(px, py);
+      hud.lineTo(lerp(px, x, cp), lerp(py, y0, cp));
+      hud.stroke();
+      hud.fillStyle = col;
+      hud.beginPath(); hud.arc(px, py, 6, 0, Math.PI * 2); hud.fill();
+      hud.strokeStyle = '#FFFFFF'; hud.lineWidth = 2; hud.stroke();
+    }
+    hud.font = '900 32px "Impact", "Arial Black", sans-serif';
+    const w1 = hud.measureText(c.label).width;
+    hud.font = '700 18px "Consolas", monospace';
+    const w2 = c.sub ? hud.measureText(c.sub).width : 0;
+    const bw = Math.max(w1, w2) + 34;
+    const bh = c.sub ? 78 : 52;
+    const bx = x;
+    const by = y0 - bh / 2;
+    hud.fillStyle = 'rgba(7, 18, 15, 0.86)';
+    hud.fillRect(bx, by, bw, bh);
+    hud.fillStyle = col;
+    hud.fillRect(bx, by, 6, bh);
+    hud.strokeStyle = 'rgba(255,255,255,0.18)';
+    hud.lineWidth = 1.5;
+    hud.strokeRect(bx, by, bw, bh);
+
+    hud.font = '900 32px "Impact", "Arial Black", sans-serif';
+    hud.fillStyle = '#FFFFFF';
+    hud.fillText(c.label, bx + 18, by + 37);
+    if (c.sub) {
+      hud.font = '700 17px "Consolas", monospace';
+      hud.fillStyle = col;
+      hud.fillText(c.sub, bx + 18, by + 63);
+    }
+    hud.restore();
+  }
+
+  // Bottom-right subtle CAD telemetry stamp
+  hud.save();
+  hud.font = '600 16px "Consolas", monospace';
+  hud.fillStyle = 'rgba(190,220,210,0.45)';
+  hud.textAlign = 'right';
+  hud.fillText(`3D STRUCTURAL SIMULATION  •  T+${t.toFixed(1)}S`, W - 64, H - 36);
+  hud.restore();
+}
+
+window.renderAt = function(t) {
+  if (!activeShot) return;
+  const dur = Math.max(0.1, activeShot.dur || 6.0);
+  const f = Math.max(0, Math.min(1, t / dur));
+  const sf = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+
+  const c0 = activeShot.cam_start || [13, 32, 22];
+  const c1 = activeShot.cam_end || [11.5, 68, 16];
+  const rad = lerp(c0[0], c1[0], sf);
+  const az = (lerp(c0[1], c1[1], sf) * Math.PI) / 180;
+  const el = (lerp(c0[2], c1[2], sf) * Math.PI) / 180;
+  const tgt = activeShot.target || [0, 3.2, 0];
+
+  camera.position.set(
+    tgt[0] + rad * Math.cos(el) * Math.sin(az),
+    tgt[1] + rad * Math.sin(el),
+    tgt[2] + rad * Math.cos(el) * Math.cos(az)
+  );
+  camera.lookAt(tgt[0], tgt[1], tgt[2]);
+
+  if (modelRoot && activeShot.turntable_deg) {
+    modelRoot.rotation.y = ((activeShot.turntable_deg * f) * Math.PI) / 180;
+  }
+
+  renderer.render(scene, camera);
+  drawHud(t);
+};
+
+window.__SCULTA_STAGE_READY__ = true;
+</script>
+</body>
+</html>

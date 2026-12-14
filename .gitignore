@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.chrome_*/
+audits/*/thumbs/
+audits/*/*.mp4
+*.tmp
+.DS_Store
+Thumbs.db
