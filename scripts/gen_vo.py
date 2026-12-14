@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """
-zem-english-doc — Concurrent Neural Documentary Voiceover Generator (edge-tts).
-Default voice: en-US-AndrewMultilingualNeural (+4%, -1Hz) matched to ZemTV storytelling cadence.
-Preserves authentic spellings in timing.json & verbatim subtitles.srt while applying
-pronunciation_map strictly to TTS synthesis.
+zem-english-doc v2.0 — Expressive Neural Documentary Voiceover Generator (edge-tts).
+Upgraded from Dec 2026 forensic audio audit:
+  - Recalibrated default cadence: en-US-AndrewMultilingualNeural (rate="+1%", pitch="-1Hz")
+    for warm, unhurried authority (fixes v1.0's rushed +4% cadence).
+  - Supports per-segment rate/pitch overrides (e.g., energetic Cold Open vs poetic Outro).
+  - Supports inline dramatic suspense pauses like `[PAUSE:0.75]` inside segment text so
+    the film piano can breathe right before reveals (stripped cleanly from subtitles.srt!).
+  - Default 24 fps cinema timing (configurable in script.json `"fps": 24` or `30`).
 
 Usage:
   python gen_vo.py --project "<project_dir>" [--concurrency 6]
 """
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -21,6 +26,7 @@ import imageio_ffmpeg
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 SR = 48000
+PAUSE_RE = re.compile(r"\[PAUSE:([\d.]+)\]")
 
 
 def apply_pronunciation(text: str, pmap: dict) -> str:
@@ -28,6 +34,10 @@ def apply_pronunciation(text: str, pmap: dict) -> str:
     for orig in sorted(pmap.keys(), key=len, reverse=True):
         out = re.sub(rf"\b{re.escape(orig)}\b", pmap[orig], out)
     return out
+
+
+def strip_pause_tags(text: str) -> str:
+    return re.sub(r"\s+", " ", PAUSE_RE.sub(" ", text)).strip()
 
 
 def fmt_srt_time(sec: float) -> str:
@@ -43,7 +53,7 @@ def decode_mp3_to_pcm(mp3_path: str) -> np.ndarray:
     return np.frombuffer(res.stdout, dtype=np.int16).astype(np.float32) / 32768.0
 
 
-def trim_silence(samples: np.ndarray, threshold=0.005, pad_sec=0.045):
+def trim_silence(samples: np.ndarray, threshold=0.0045, pad_sec=0.05):
     idx = np.where(np.abs(samples) > threshold)[0]
     if len(idx) == 0:
         return samples, 0.0
@@ -52,10 +62,11 @@ def trim_silence(samples: np.ndarray, threshold=0.005, pad_sec=0.045):
     return samples[i0:i1], i0 / SR
 
 
-async def synth_segment(vo_dir: str, seg_id: str, tts_text: str, voice: str, rate: str, pitch: str):
-    out_mp3 = os.path.join(vo_dir, f"{seg_id}.mp3")
-    words_json = os.path.join(vo_dir, f"{seg_id}_words.json")
-    if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 3000 and os.path.exists(words_json):
+async def synth_phrase(vo_dir: str, cache_key: str, tts_text: str, voice: str, rate: str, pitch: str):
+    sig = hashlib.sha1(f"{voice}|{rate}|{pitch}|{tts_text}".encode("utf-8")).hexdigest()[:10]
+    out_mp3 = os.path.join(vo_dir, f"{cache_key}_{sig}.mp3")
+    words_json = os.path.join(vo_dir, f"{cache_key}_{sig}_words.json")
+    if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 2000 and os.path.exists(words_json):
         with open(words_json, "r", encoding="utf-8") as f:
             return out_mp3, json.load(f)
 
@@ -81,14 +92,37 @@ async def synth_segment(vo_dir: str, seg_id: str, tts_text: str, voice: str, rat
             words = await asyncio.wait_for(_run(), timeout=90.0)
             with open(words_json, "w", encoding="utf-8") as f:
                 json.dump(words, f)
-            print(f"  [TTS OK] {seg_id:10s} ({len(words):3d} words)", flush=True)
-            await asyncio.sleep(0.22)
+            await asyncio.sleep(0.20)
             return out_mp3, words
         except Exception as e:
             last_err = e
-            print(f"  [RETRY {attempt}/6] {seg_id}: {e}", flush=True)
+            print(f"  [RETRY {attempt}/6] {cache_key}: {e}", flush=True)
             await asyncio.sleep(min(10.0, 1.5 * attempt))
     raise last_err
+
+
+async def synth_segment_with_pauses(vo_dir: str, seg: dict, pmap: dict, def_voice: str, def_rate: str, def_pitch: str):
+    seg_id = seg["id"]
+    voice = seg.get("voice", def_voice)
+    rate = seg.get("rate", def_rate)
+    pitch = seg.get("pitch", def_pitch)
+    raw_text = seg["text"]
+
+    # Split on inline [PAUSE:0.75] markers so each phrase synthesizes cleanly with real silence gaps!
+    tokens = PAUSE_RE.split(raw_text)
+    parts = []
+    # tokens alternates: [text0, pause0, text1, pause1, text2, ...]
+    for i, tok in enumerate(tokens):
+        if i % 2 == 1:
+            parts.append(("pause", float(tok)))
+        else:
+            cleaned = tok.strip()
+            if cleaned:
+                mp3, words = await synth_phrase(vo_dir, f"{seg_id}_p{i//2}", apply_pronunciation(cleaned, pmap), voice, rate, pitch)
+                parts.append(("audio", mp3, words))
+
+    print(f"  [TTS OK] {seg_id:10s} ({sum(len(p[2]) for p in parts if p[0]=='audio'):3d} words, {rate})", flush=True)
+    return seg_id, parts
 
 
 def build_srt(seg_records: list) -> str:
@@ -138,45 +172,62 @@ async def run(project_dir: str, concurrency: int):
         script = json.load(f)
 
     voice = script.get("voice", "en-US-AndrewMultilingualNeural")
-    rate = script.get("rate", "+4%")
+    rate = script.get("rate", "+1%")
     pitch = script.get("pitch", "-1Hz")
+    fps = int(script.get("fps", 24))
     pmap = script.get("pronunciation_map", {})
-    total_words = sum(len(s["text"].split()) for s in script["segments"])
-    print(f"Synthesizing {len(script['segments'])} segments ({total_words} words) via {voice} ({rate}, {pitch})...", flush=True)
+    total_words = sum(len(strip_pause_tags(s["text"]).split()) for s in script["segments"])
+    print(f"Synthesizing {len(script['segments'])} segments ({total_words} words) via {voice} ({rate}, {pitch}, {fps}fps)...", flush=True)
 
     sem = asyncio.Semaphore(concurrency)
     async def wrap(i, seg):
-        await asyncio.sleep((i % concurrency) * 0.22)
+        await asyncio.sleep((i % concurrency) * 0.20)
         async with sem:
-            return seg["id"], await synth_segment(vo_dir, seg["id"], apply_pronunciation(seg["text"], pmap), voice, rate, pitch)
+            return await synth_segment_with_pauses(vo_dir, seg, pmap, voice, rate, pitch)
 
     synth_map = dict(await asyncio.gather(*(wrap(i, s) for i, s in enumerate(script["segments"]))))
     pcm_parts, seg_records, cursor = [], [], 0.0
 
     for seg in script["segments"]:
-        mp3_path, raw_words = synth_map[seg["id"]]
-        trimmed, trim_off = trim_silence(decode_mp3_to_pcm(mp3_path))
-        pb, pa = float(seg.get("pause_before", 0.22)), float(seg.get("pause_after", 0.42))
+        parts = synth_map[seg["id"]]
+        pb = float(seg.get("pause_before", 0.30))
+        pa = float(seg.get("pause_after", 0.52))
         scene_start = cursor
         if pb > 0:
             pcm_parts.append(np.zeros(int(round(pb * SR)), dtype=np.float32)); cursor += pb
         vo_start = cursor
-        pcm_parts.append(trimmed)
-        vo_end = vo_start + len(trimmed) / SR
-        cursor = vo_end
+        shifted = []
+        for item in parts:
+            if item[0] == "pause":
+                psec = item[1]
+                pcm_parts.append(np.zeros(int(round(psec * SR)), dtype=np.float32))
+                cursor += psec
+            else:
+                _, mp3_path, raw_words = item
+                trimmed, trim_off = trim_silence(decode_mp3_to_pcm(mp3_path))
+                p_start = cursor
+                pcm_parts.append(trimmed)
+                cursor += len(trimmed) / SR
+                for rw in raw_words:
+                    shifted.append({
+                        "word": rw["word"],
+                        "start": round(max(p_start, p_start + rw["start"] - trim_off), 4),
+                        "end": round(max(p_start + 0.02, p_start + rw["end"] - trim_off), 4),
+                    })
+        vo_end = cursor
         if pa > 0:
             pcm_parts.append(np.zeros(int(round(pa * SR)), dtype=np.float32)); cursor += pa
-        shifted = [{"word": rw["word"], "start": round(max(vo_start, vo_start + rw["start"] - trim_off), 4),
-                    "end": round(max(vo_start + 0.02, vo_start + rw["end"] - trim_off), 4)} for rw in raw_words]
+
+        clean_text = strip_pause_tags(seg["text"])
         seg_records.append({
-            "id": seg["id"], "chapter": seg["chapter"], "mood": seg.get("mood", "investigative"),
-            "text": seg["text"], "wordCount": len(seg["text"].split()),
+            "id": seg["id"], "chapter": seg["chapter"], "mood": seg.get("mood", "contemplative_piano"),
+            "text": clean_text, "wordCount": len(clean_text.split()),
             "sceneStart": round(scene_start, 4), "voStart": round(vo_start, 4),
             "voEnd": round(vo_end, 4), "sceneEnd": round(cursor, 4), "words": shifted,
         })
 
-    pcm_parts.append(np.zeros(int(round(2.5 * SR)), dtype=np.float32))
-    cursor += 2.5
+    pcm_parts.append(np.zeros(int(round(2.8 * SR)), dtype=np.float32))
+    cursor += 2.8
     if seg_records:
         seg_records[-1]["sceneEnd"] = round(cursor, 4)
 
@@ -188,14 +239,16 @@ async def run(project_dir: str, concurrency: int):
     for ch in script["chapters"]:
         cs = [s for s in seg_records if s["chapter"] == ch["index"]]
         if cs:
-            chapters.append({"index": ch["index"], "id": ch["id"], "title": ch["title"],
-                             "mood": ch.get("mood", "investigative"),
-                             "start": cs[0]["sceneStart"], "end": cs[-1]["sceneEnd"],
-                             "duration": round(cs[-1]["sceneEnd"] - cs[0]["sceneStart"], 3)})
+            chapters.append({
+                "index": ch["index"], "id": ch["id"], "title": ch["title"],
+                "mood": ch.get("mood", "contemplative_piano"),
+                "start": cs[0]["sceneStart"], "end": cs[-1]["sceneEnd"],
+                "duration": round(cs[-1]["sceneEnd"] - cs[0]["sceneStart"], 3),
+            })
 
     timing = {
         "title": script["title"], "brand": script.get("brand", "MERIDIAN"),
-        "width": 1920, "height": 1080, "fps": 30, "voice": voice,
+        "width": 1920, "height": 1080, "fps": fps, "voice": voice,
         "spokenWords": total_words, "totalDuration": round(cursor, 4),
         "chapters": chapters, "segments": seg_records,
     }

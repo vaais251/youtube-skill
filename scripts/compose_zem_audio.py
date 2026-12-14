@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """
-zem-english-doc — 6-Mood ZemTV Cinematic Story Score, Beat-Synced Foley SFX & Broadcast Masterer.
-Masters to -13.50 LUFS, True Peak <= -1.0 dBTP (matching ZemTV's punchy vocal presence with zero clipping).
-Uses fast O(N) cumulative-sum voice ducking (<0.2s on 16-min 48kHz audio).
-
-Moods:
-  trailer_tension | investigative | engineering_pulse | dark_crisis | climax_drive | reflective_outro
-
-Optional <project>/sfx_cues.json format:
-  [{"t": 12.4, "type": "whoosh", "gain": 0.65}, {"t": 58.0, "type": "stinger", "gain": 0.9}]
+zem-english-doc v2.0 — Warm Felt-Piano Film Score, Chamber Strings, Diegetic Foley & Broadcast Masterer.
+Upgraded directly from forensic audio dissection of Dec 2026 Zem TV 1M+ breakouts:
+  - Replaces raw synthetic sine hums with physically-modeled Felt-Hammer Acoustic Piano +
+    lush warm chamber string swells + rich stereo hall convolution reverb!
+  - 8 cinematic moods:
+      contemplative_piano | wonder_engineering | trailer_tension | investigative |
+      engineering_pulse   | dark_crisis        | climax_drive    | reflective_outro
+  - 12 authentic transition & diegetic foley SFX cues:
+      whoosh | soft_whoosh | sub_hit | stinger | tick | paper | riser |
+      gavel | water_drop | shutter | ocean_bed | wind_bed
+  - Supports dramatic tension/silence drops (`"type": "silence_drop"`) right before big twists!
+  - Fast O(N) cumulative-sum voice ducking + 2-pass loudnorm to -14.0 LUFS, <= -1.0 dBTP.
 
 Usage:
-  python compose_zem_audio.py --project "<project_dir>"
+  python compose_zem_audio.py --project "<project_dir>" [--lufs -14.0]
 """
 import argparse
 import json
@@ -53,39 +56,152 @@ def fast_moving_avg(x: np.ndarray, w: int) -> np.ndarray:
     return (cs[w:] - cs[:-w]) / w
 
 
+def stereo_hall_reverb(L: np.ndarray, R: np.ndarray, wet: float = 0.28, decay_sec: float = 1.6) -> tuple:
+    """Fast FFT convolution with synthetic warm concert-hall impulse response (zero dependencies!)."""
+    n = len(L)
+    ir_n = min(n, int(decay_sec * SR))
+    if ir_n < 256:
+        return L, R
+    rng = np.random.default_rng(4242)
+    t = np.arange(ir_n, dtype=np.float64) / SR
+    env = np.exp(-t * (4.8 / max(0.3, decay_sec)))
+    # Early reflections + warm diffuse tail
+    ir_l = lowpass_fft(rng.normal(0, 1, ir_n) * env, 2600.0)
+    ir_r = lowpass_fft(rng.normal(0, 1, ir_n) * env, 2400.0)
+    # Normalize IR energy
+    norm = np.sqrt(np.sum(ir_l ** 2) + 1e-12)
+    ir_l /= norm; ir_r /= norm
+    # FFT linear convolution (power of 2)
+    nfft = 1 << (n + ir_n - 1).bit_length()
+    wl = np.fft.irfft(np.fft.rfft(L, n=nfft) * np.fft.rfft(ir_l, n=nfft), n=nfft)[:n]
+    wr = np.fft.irfft(np.fft.rfft(R, n=nfft) * np.fft.rfft(ir_r, n=nfft), n=nfft)[:n]
+    dry = 1.0 - wet * 0.55
+    return dry * L + wet * wl, dry * R + wet * wr
+
+
+def synth_felt_piano_note(freq: float, dur_sec: float, vel: float = 0.75, rng=None) -> np.ndarray:
+    """Physically-inspired warm felt-hammer piano tone (slight piano string inharmonicity + rapid upper harmonic damping)."""
+    m = max(16, int(round(dur_sec * SR)))
+    t = np.arange(m, dtype=np.float64) / SR
+    # Soft felt hammer attack (9 ms)
+    attack = 1.0 - np.exp(-t / 0.009)
+    # Piano string stiffness B (gives real acoustic warmth instead of synthetic pure sine!)
+    B = 0.00028
+    sig = np.zeros(m, dtype=np.float64)
+    harmonics = [
+        (1, 1.00, 1.35),
+        (2, 0.44, 2.20),
+        (3, 0.21, 3.40),
+        (4, 0.11, 4.90),
+        (5, 0.05, 6.80),
+        (6, 0.025, 8.50),
+    ]
+    for h, amp, damp in harmonics:
+        fh = freq * h * np.sqrt(1.0 + B * (h ** 2))
+        if fh > 4200.0:
+            continue
+        # Slight unison twin-string detune on lower partials
+        det = 1.0 + (0.00055 if h % 2 == 0 else -0.00045)
+        env_h = np.exp(-t * damp * (0.75 + 0.35 * (freq / 261.63)))
+        sig += amp * env_h * (0.65 * np.sin(2 * np.pi * fh * t) + 0.35 * np.sin(2 * np.pi * fh * det * t + 0.3))
+    # Subtle soft felt hammer thump (50-240 Hz, 18 ms)
+    if rng is not None:
+        thump_n = min(m, int(0.035 * SR))
+        th = lowpass_fft(rng.normal(0, 1, thump_n), 280.0) * np.exp(-np.arange(thump_n) / (0.008 * SR)) * 0.08
+        sig[:thump_n] += th
+    # Smooth release tail
+    rel = min(m // 4, int(0.18 * SR))
+    if rel > 4:
+        sig[-rel:] *= np.linspace(1.0, 0.0, rel)
+    return sig * attack * vel * 0.28
+
+
 MOOD_BANKS = {
+    # Ref 1 Maldives style: intimate warm felt piano + gentle cello warmth (calm, hypnotic, emotional!)
+    "contemplative_piano": {
+        "chords": [
+            [110.00, 164.81, 220.00, 261.63, 329.63],  # Am9
+            [87.31,  130.81, 174.61, 220.00, 261.63],  # Fmaj7
+            [65.41,  130.81, 196.00, 246.94, 329.63],  # Cmaj7
+            [98.00,  146.83, 196.00, 246.94, 293.66],  # G6
+        ],
+        "chord_sec": 7.5, "piano": True, "piano_step": 0.94, "strings": 0.55,
+        "pulse_hz": 0.0, "pulse_amp": 0.0, "lp": 2200.0, "reverb": 0.34,
+    },
+    # Ref 2 Craziest Roads style: bright curious piano arpeggios + soft modern string drive
+    "wonder_engineering": {
+        "chords": [
+            [73.42, 146.83, 220.00, 261.63, 329.63],   # Dm9
+            [87.31, 174.61, 220.00, 261.63, 349.23],   # Fmaj7
+            [65.41, 130.81, 196.00, 261.63, 329.63],   # C
+            [98.00, 146.83, 196.00, 246.94, 293.66],   # G
+        ],
+        "chord_sec": 6.4, "piano": True, "piano_step": 0.53, "strings": 0.42,
+        "pulse_hz": 1.25, "pulse_amp": 0.28, "lp": 2400.0, "reverb": 0.26,
+    },
     "trailer_tension": {
-        "chords": [[65.41, 130.81, 155.56, 196.00], [58.27, 116.54, 155.56, 174.61], [51.91, 103.83, 155.56, 196.00]],
-        "chord_sec": 6.0, "pulse_hz": 2.0, "pulse_amp": 0.72, "arp": True, "arp_hz": 4.0, "lp": 1350.0,
+        "chords": [
+            [65.41, 130.81, 155.56, 196.00, 261.63],   # Cm
+            [58.27, 116.54, 155.56, 174.61, 233.08],   # Bb/Eb
+            [51.91, 103.83, 155.56, 196.00, 261.63],   # Abmaj7
+        ],
+        "chord_sec": 6.0, "piano": True, "piano_step": 0.50, "strings": 0.65,
+        "pulse_hz": 2.0, "pulse_amp": 0.55, "lp": 1850.0, "reverb": 0.30,
     },
     "investigative": {
-        "chords": [[73.42, 146.83, 174.61, 220.00], [65.41, 130.81, 164.81, 196.00], [58.27, 116.54, 146.83, 174.61], [55.00, 110.00, 164.81, 220.00]],
-        "chord_sec": 8.0, "pulse_hz": 1.25, "pulse_amp": 0.42, "arp": True, "arp_hz": 2.5, "lp": 1220.0,
+        "chords": [
+            [73.42, 146.83, 174.61, 220.00, 293.66],
+            [65.41, 130.81, 164.81, 196.00, 261.63],
+            [58.27, 116.54, 146.83, 174.61, 233.08],
+            [55.00, 110.00, 164.81, 220.00, 261.63],
+        ],
+        "chord_sec": 8.0, "piano": True, "piano_step": 0.80, "strings": 0.50,
+        "pulse_hz": 1.15, "pulse_amp": 0.24, "lp": 2050.0, "reverb": 0.30,
     },
     "engineering_pulse": {
-        "chords": [[82.41, 164.81, 196.00, 246.94], [65.41, 130.81, 196.00, 246.94], [73.42, 146.83, 220.00, 293.66]],
-        "chord_sec": 7.0, "pulse_hz": 2.2, "pulse_amp": 0.58, "arp": True, "arp_hz": 4.4, "lp": 1480.0,
+        "chords": [
+            [82.41, 164.81, 196.00, 246.94, 329.63],
+            [65.41, 130.81, 196.00, 246.94, 329.63],
+            [73.42, 146.83, 220.00, 293.66, 369.99],
+        ],
+        "chord_sec": 6.8, "piano": True, "piano_step": 0.45, "strings": 0.46,
+        "pulse_hz": 1.85, "pulse_amp": 0.38, "lp": 2150.0, "reverb": 0.26,
     },
     "dark_crisis": {
-        "chords": [[61.74, 123.47, 146.83, 185.00], [55.00, 110.00, 138.59, 164.81], [49.00, 98.00, 146.83, 185.00]],
-        "chord_sec": 8.5, "pulse_hz": 1.0, "pulse_amp": 0.65, "arp": False, "arp_hz": 1.5, "lp": 940.0,
+        "chords": [
+            [61.74, 123.47, 146.83, 185.00, 246.94],
+            [55.00, 110.00, 138.59, 164.81, 220.00],
+            [49.00,  98.00, 146.83, 185.00, 220.00],
+        ],
+        "chord_sec": 8.5, "piano": True, "piano_step": 1.25, "strings": 0.72,
+        "pulse_hz": 0.90, "pulse_amp": 0.45, "lp": 1350.0, "reverb": 0.38,
     },
     "climax_drive": {
-        "chords": [[73.42, 146.83, 174.61, 220.00, 293.66], [87.31, 174.61, 207.65, 261.63, 349.23], [82.41, 164.81, 196.00, 246.94, 329.63]],
-        "chord_sec": 6.0, "pulse_hz": 2.5, "pulse_amp": 0.78, "arp": True, "arp_hz": 5.0, "lp": 1520.0,
+        "chords": [
+            [73.42, 146.83, 174.61, 220.00, 293.66],
+            [87.31, 174.61, 207.65, 261.63, 349.23],
+            [82.41, 164.81, 196.00, 246.94, 329.63],
+        ],
+        "chord_sec": 6.0, "piano": True, "piano_step": 0.40, "strings": 0.70,
+        "pulse_hz": 2.2, "pulse_amp": 0.56, "lp": 2250.0, "reverb": 0.30,
     },
     "reflective_outro": {
-        "chords": [[73.42, 110.00, 146.83, 220.00, 261.63], [87.31, 130.81, 174.61, 220.00, 261.63], [65.41, 130.81, 164.81, 196.00]],
-        "chord_sec": 9.5, "pulse_hz": 0.65, "pulse_amp": 0.22, "arp": True, "arp_hz": 1.5, "lp": 1380.0,
+        "chords": [
+            [73.42, 110.00, 146.83, 220.00, 261.63],
+            [87.31, 130.81, 174.61, 220.00, 261.63],
+            [65.41, 130.81, 164.81, 196.00, 261.63],
+        ],
+        "chord_sec": 9.0, "piano": True, "piano_step": 1.05, "strings": 0.58,
+        "pulse_hz": 0.0, "pulse_amp": 0.0, "lp": 2100.0, "reverb": 0.38,
     },
 }
 
 
 def render_mood_stem(dur_sec: float, mood: str, seed: int) -> tuple:
-    p = MOOD_BANKS.get(mood, MOOD_BANKS["investigative"])
+    p = MOOD_BANKS.get(mood, MOOD_BANKS["contemplative_piano"])
     n = max(1, int(round(dur_sec * SR)))
     L, R = np.zeros(n, dtype=np.float64), np.zeros(n, dtype=np.float64)
-    rng = np.random.default_rng(1100 + seed * 53)
+    rng = np.random.default_rng(2200 + seed * 67)
     c_len = int(round(p["chord_sec"] * SR))
     pos, ci = 0, 0
 
@@ -94,95 +210,148 @@ def render_mood_stem(dur_sec: float, mood: str, seed: int) -> tuple:
         m = end - pos
         t = np.arange(m, dtype=np.float64) / SR
         notes = p["chords"][ci % len(p["chords"])]
-        fade = min(int(1.2 * SR), m // 3)
+        fade = min(int(1.6 * SR), m // 3)
         env = np.ones(m, dtype=np.float64)
         if fade > 1:
             env[:fade] = 0.5 - 0.5 * np.cos(np.pi * np.arange(fade) / fade)
             env[-fade:] = 0.5 - 0.5 * np.cos(np.pi * np.arange(fade, 0, -1) / fade)
 
-        pl, pr = np.zeros(m), np.zeros(m)
-        # Warm cello/string pad layer
-        for ni, freq in enumerate(notes):
-            det = 1.0 + (0.0031 if ni % 2 == 0 else -0.0029)
-            ph1, ph2 = rng.uniform(0, 2 * np.pi), rng.uniform(0, 2 * np.pi)
-            vib = 1.0 + 0.0020 * np.sin(2 * np.pi * (0.25 + 0.06 * ni) * t)
-            amp = 0.22 / (1.0 + 0.20 * ni)
-            pl += amp * (0.68 * np.sin(2 * np.pi * freq * vib * t + ph1) + 0.24 * np.sin(4 * np.pi * freq * t + ph2) + 0.08 * np.sin(6 * np.pi * freq * t + ph1))
-            pr += amp * (0.68 * np.sin(2 * np.pi * freq * det * vib * t + ph2) + 0.24 * np.sin(4 * np.pi * freq * det * t + ph1) + 0.08 * np.sin(6 * np.pi * freq * det * t + ph2))
+        # 1. Warm legato bowed chamber cello/strings (multi-voice ensemble with natural slow swell!)
+        sl, sr_c = np.zeros(m), np.zeros(m)
+        str_gain = p.get("strings", 0.5)
+        if str_gain > 0.01:
+            swell = 0.72 + 0.28 * np.sin(np.pi * t / max(0.5, m / SR))
+            for ni, freq in enumerate(notes[:4]):
+                vib = 1.0 + 0.0028 * np.sin(2 * np.pi * (4.6 + 0.3 * ni) * t + ni) * np.minimum(1.0, t / 1.5)
+                amp = (0.14 * str_gain) / (1.0 + 0.25 * ni)
+                # Rich odd+even bowed string timbre (much warmer than raw sine!)
+                for det, pan in ((0.9968, 0.25), (1.0000, 0.50), (1.0033, 0.75)):
+                    f = freq * det * vib
+                    w = (0.60 * np.sin(2 * np.pi * f * t)
+                         + 0.25 * np.sin(4 * np.pi * f * t + 0.4)
+                         + 0.11 * np.sin(6 * np.pi * f * t + 0.8)
+                         + 0.04 * np.sin(8 * np.pi * f * t)) * amp * swell
+                    sl += w * (1.0 - pan)
+                    sr_c += w * pan
 
-        # Rhythmic cinematic sub-cello pulse (keeps ZemTV momentum alive!)
-        if p["pulse_amp"] > 0.01:
-            beat_env = (0.5 + 0.5 * np.sin(2 * np.pi * p["pulse_hz"] * t - np.pi / 2)) ** 3.2
-            sub = 0.16 * p["pulse_amp"] * (np.sin(2 * np.pi * notes[0] * t) + 0.35 * np.sin(4 * np.pi * notes[0] * t)) * beat_env
-            pl += sub; pr += sub
+        # 2. Gentle cinematic heartbeat sub-cello pulse (only when mood calls for drive)
+        if p["pulse_amp"] > 0.01 and p["pulse_hz"] > 0:
+            beat_env = (0.5 + 0.5 * np.sin(2 * np.pi * p["pulse_hz"] * t - np.pi / 2)) ** 4.0
+            sub = 0.12 * p["pulse_amp"] * (np.sin(2 * np.pi * notes[0] * t) + 0.28 * np.sin(4 * np.pi * notes[0] * t)) * beat_env
+            sl += sub; sr_c += sub
 
-        # Plucked muted dark piano / investigative marimba arpeggio
-        if p["arp"] and m > SR:
-            step = max(1, int(round(SR / p["arp_hz"])))
-            for k, onset in enumerate(range(0, m - int(0.15 * SR), step)):
-                blen = min(m - onset, int(0.95 * SR))
-                bt = np.arange(blen, dtype=np.float64) / SR
-                bf = notes[(k % len(notes))] * (2.0 if k % 4 == 3 else 1.0)
-                pluck = 0.095 * (1.0 - np.exp(-bt / 0.008)) * np.exp(-bt / 0.32) * (np.sin(2 * np.pi * bf * bt) + 0.30 * np.sin(4 * np.pi * bf * bt))
-                pan = 0.32 if k % 2 == 0 else 0.68
-                pl[onset:onset + blen] += pluck * (1.0 - pan) * 1.4
-                pr[onset:onset + blen] += pluck * pan * 1.4
+        L[pos:end] += sl * env
+        R[pos:end] += sr_c * env
 
-        L[pos:end] += pl * env
-        R[pos:end] += pr * env
+        # 3. Physically-modeled Felt-Hammer Film Piano arpeggio (allowed to ring past chord boundary!)
+        if p.get("piano", True) and m > int(0.5 * SR):
+            step_s = p.get("piano_step", 0.85)
+            step = max(1, int(round(step_s * SR)))
+            pattern = [0, 2, 3, 4, 2, 3, 1, 4]
+            for k, onset in enumerate(range(0, m - int(0.2 * SR), step)):
+                # Subtle musical humanization (±14 ms timing, natural velocity curve)
+                jitter = int(rng.uniform(-0.014, 0.014) * SR)
+                idx_abs = max(0, pos + onset + jitter)
+                if idx_abs >= n - 100:
+                    continue
+                note_f = notes[pattern[k % len(pattern)] % len(notes)] * (2.0 if k % 4 == 0 else 1.0)
+                vel = (0.85 if k % 4 == 0 else 0.58) * rng.uniform(0.90, 1.08)
+                ring_dur = min(3.2, (n - idx_abs) / SR)
+                tone = synth_felt_piano_note(note_f, ring_dur, vel=vel, rng=rng)
+                pan = 0.35 + 0.30 * ((note_f - 130.0) / 520.0)
+                pan = float(np.clip(pan, 0.25, 0.75))
+                L[idx_abs:idx_abs + len(tone)] += tone * (1.0 - pan) * 1.45
+                R[idx_abs:idx_abs + len(tone)] += tone * pan * 1.45
+
         pos = end
         ci += 1
 
     L, R = lowpass_fft(L, p["lp"]), lowpass_fft(R, p["lp"])
-    air = bandpass_fft(rng.normal(0, 0.007, n), 180.0, 680.0)
-    L += air; R += np.roll(air, int(0.016 * SR))
+    L, R = stereo_hall_reverb(L, R, wet=p.get("reverb", 0.30), decay_sec=1.7)
 
-    cf = min(int(1.6 * SR), n // 4)
+    cf = min(int(1.8 * SR), n // 4)
     if cf > 1:
         ramp = 0.5 - 0.5 * np.cos(np.pi * np.arange(cf) / cf)
         L[:cf] *= ramp; R[:cf] *= ramp; L[-cf:] *= ramp[::-1]; R[-cf:] *= ramp[::-1]
     return L, R
 
 
-def inject_sfx(sfx_l, sfx_r, t_sec: float, kind: str, gain: float = 0.6):
+def inject_sfx(sfx_l, sfx_r, t_sec: float, kind: str, gain: float = 0.6, dur_override: float = None):
     rng = np.random.default_rng(int(round(t_sec * 1000)) % (2**31))
     i0 = max(0, int(round(t_sec * SR)))
     if i0 >= len(sfx_l) - 100:
         return
 
     if kind == "whoosh":
-        m = min(int(0.85 * SR), len(sfx_l) - i0)
+        m = min(int(0.80 * SR), len(sfx_l) - i0)
         t = np.arange(m) / SR
-        env = np.sin(np.pi * t / (m / SR)) ** 1.6
-        sig = bandpass_fft(rng.normal(0, 1, m), 220.0, 1800.0) * env * 0.45
-    elif kind == "sub_hit" or kind == "stinger":
+        env = np.sin(np.pi * t / (m / SR)) ** 1.7
+        sig = bandpass_fft(rng.normal(0, 1, m), 200.0, 1650.0) * env * 0.42
+    elif kind == "soft_whoosh":
+        m = min(int(0.65 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        env = np.sin(np.pi * t / (m / SR)) ** 2.0
+        sig = bandpass_fft(rng.normal(0, 1, m), 160.0, 950.0) * env * 0.28
+    elif kind in ("sub_hit", "stinger"):
         m = min(int(1.8 * SR), len(sfx_l) - i0)
         t = np.arange(m) / SR
-        freq = 92.0 * np.exp(-t * 2.2) + 34.0
+        freq = 86.0 * np.exp(-t * 2.1) + 32.0
         phase = 2 * np.pi * np.cumsum(freq) / SR
-        boom = np.sin(phase) * np.exp(-t * 2.1) * 0.78
-        shimmer = bandpass_fft(rng.normal(0, 1, m), 300.0, 1600.0) * np.exp(-t * 4.2) * 0.25
+        boom = np.sin(phase) * np.exp(-t * 2.0) * 0.72
+        shimmer = bandpass_fft(rng.normal(0, 1, m), 280.0, 1400.0) * np.exp(-t * 4.5) * 0.20
         sig = boom + shimmer
     elif kind == "tick":
-        m = min(int(0.14 * SR), len(sfx_l) - i0)
+        m = min(int(0.12 * SR), len(sfx_l) - i0)
         t = np.arange(m) / SR
-        sig = (np.sin(2 * np.pi * 1650 * t) + 0.5 * np.sin(2 * np.pi * 3100 * t)) * np.exp(-t * 48.0) * 0.35
+        sig = (np.sin(2 * np.pi * 1550 * t) + 0.45 * np.sin(2 * np.pi * 2900 * t)) * np.exp(-t * 52.0) * 0.30
     elif kind == "paper":
-        m = min(int(0.45 * SR), len(sfx_l) - i0)
+        m = min(int(0.42 * SR), len(sfx_l) - i0)
         t = np.arange(m) / SR
-        env = (1 - np.exp(-t * 30)) * np.exp(-t * 7.5)
-        sig = bandpass_fft(rng.normal(0, 1, m), 900.0, 4200.0) * env * 0.32
+        env = (1 - np.exp(-t * 28)) * np.exp(-t * 7.8)
+        sig = bandpass_fft(rng.normal(0, 1, m), 850.0, 3800.0) * env * 0.28
+    elif kind == "shutter":
+        m = min(int(0.18 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        c1 = bandpass_fft(rng.normal(0, 1, m), 1200.0, 6200.0) * np.exp(-t * 75.0)
+        c2 = np.roll(c1, int(0.055 * SR)) * 0.7
+        sig = (c1 + c2) * 0.34
+    elif kind == "gavel":
+        m = min(int(0.55 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        wood = (np.sin(2 * np.pi * 210 * t) + 0.55 * np.sin(2 * np.pi * 540 * t)) * np.exp(-t * 22.0)
+        crack = bandpass_fft(rng.normal(0, 1, m), 600.0, 2800.0) * np.exp(-t * 45.0) * 0.5
+        sig = (wood + crack) * 0.55
+    elif kind == "water_drop":
+        m = min(int(0.32 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        f = 580.0 + 820.0 * (1.0 - np.exp(-t * 28.0))
+        sig = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 16.0) * 0.32
     elif kind == "riser":
-        m = min(int(1.6 * SR), len(sfx_l) - i0)
+        m = min(int((dur_override or 1.6) * SR), len(sfx_l) - i0)
         t = np.arange(m) / SR
-        f = np.linspace(140.0, 760.0, m)
-        env = (t / (m / SR)) ** 2.0 * np.exp(-np.maximum(0, t - (m / SR - 0.12)) * 25.0)
-        sig = (np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25 + bandpass_fft(rng.normal(0, 1, m), 260.0, 2400.0) * 0.38) * env
+        f = np.linspace(130.0, 720.0, m)
+        env = (t / (m / SR)) ** 2.2 * np.exp(-np.maximum(0, t - (m / SR - 0.12)) * 25.0)
+        sig = (np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.22 + bandpass_fft(rng.normal(0, 1, m), 240.0, 2200.0) * 0.34) * env
+    elif kind in ("ocean_bed", "wind_bed"):
+        dsec = dur_override or 6.0
+        m = min(int(dsec * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        noise = rng.normal(0, 1, m)
+        if kind == "ocean_bed":
+            swell = 0.55 + 0.45 * np.sin(2 * np.pi * 0.18 * t)
+            sig = bandpass_fft(noise, 90.0, 950.0) * swell * 0.22
+        else:
+            swell = 0.60 + 0.40 * np.sin(2 * np.pi * 0.24 * t + 1.0)
+            sig = bandpass_fft(noise, 140.0, 720.0) * swell * 0.18
+        fade = min(int(0.8 * SR), m // 4)
+        if fade > 4:
+            r = np.linspace(0.0, 1.0, fade)
+            sig[:fade] *= r; sig[-fade:] *= r[::-1]
     else:
         return
 
     sfx_l[i0:i0 + m] += sig * gain
-    sfx_r[i0:i0 + m] += np.roll(sig, 260) * gain
+    sfx_r[i0:i0 + m] += np.roll(sig, 220) * gain
 
 
 def write_stereo_wav(path: str, L: np.ndarray, R: np.ndarray):
@@ -196,6 +365,7 @@ def write_stereo_wav(path: str, L: np.ndarray, R: np.ndarray):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
+    ap.add_argument("--lufs", type=float, default=-14.0)
     args = ap.parse_args()
     proj = os.path.abspath(args.project)
 
@@ -210,39 +380,48 @@ def main():
 
     mus_l, mus_r = np.zeros(n_tot), np.zeros(n_tot)
     sfx_l, sfx_r = np.zeros(n_tot), np.zeros(n_tot)
+    drop_env = np.ones(n_tot, dtype=np.float64)
     chapters = timing["chapters"]
 
     for ch in chapters:
         idx = ch["index"]
-        mood = ch.get("mood", "investigative")
-        cs = max(0.0, ch["start"] - (0.8 if idx > 0 else 0.0))
-        ce = min(dur, ch["end"] + (0.8 if idx < len(chapters) - 1 else 0.0))
+        mood = ch.get("mood", "contemplative_piano")
+        cs = max(0.0, ch["start"] - (1.0 if idx > 0 else 0.0))
+        ce = min(dur, ch["end"] + (1.0 if idx < len(chapters) - 1 else 0.0))
         cl, cr = render_mood_stem(max(2.0, ce - cs), mood, idx)
         s0 = int(round(cs * SR))
         m = min(len(cl), n_tot - s0)
         mus_l[s0:s0 + m] += cl[:m]
         mus_r[s0:s0 + m] += cr[:m]
         if idx == 1:
-            inject_sfx(sfx_l, sfx_r, max(0.0, ch["start"] - 0.15), "stinger", 0.85)
+            inject_sfx(sfx_l, sfx_r, max(0.0, ch["start"] - 0.18), "stinger", 0.78)
         elif idx > 1:
-            inject_sfx(sfx_l, sfx_r, max(0.0, ch["start"] - 0.35), "whoosh", 0.58)
-            inject_sfx(sfx_l, sfx_r, max(0.0, ch["start"]), "sub_hit", 0.50)
+            inject_sfx(sfx_l, sfx_r, max(0.0, ch["start"] - 0.35), "soft_whoosh", 0.50)
 
-    # Optional explicit SFX cues (from motion boards / Sculta 3D / proof docs / map zooms)
     sfx_path = os.path.join(proj, "sfx_cues.json")
     if os.path.exists(sfx_path):
         with open(sfx_path, "r", encoding="utf-8") as f:
             for cue in json.load(f):
-                inject_sfx(sfx_l, sfx_r, float(cue["t"]), cue.get("type", "whoosh"), float(cue.get("gain", 0.55)))
+                ctype = cue.get("type", "soft_whoosh")
+                if ctype == "silence_drop":
+                    # Pull score down gracefully right before a major reveal!
+                    t0 = max(0.0, float(cue["t"]))
+                    dsec = float(cue.get("dur", 1.1))
+                    i0, i1 = int(t0 * SR), min(n_tot, int((t0 + dsec) * SR))
+                    if i1 > i0 + 100:
+                        dip = 1.0 - 0.72 * np.sin(np.pi * np.linspace(0, 1, i1 - i0)) ** 1.5
+                        drop_env[i0:i1] = np.minimum(drop_env[i0:i1], dip)
+                else:
+                    inject_sfx(sfx_l, sfx_r, float(cue["t"]), ctype, float(cue.get("gain", 0.52)), cue.get("dur"))
 
-    # Smooth O(N) voice-activity ducking (keeps score energetic during breaths, crisp under speech)
+    # Smooth O(N) voice-activity ducking (lets warm piano shine gently in breaths, crystal-clear under speech)
     vo_env = np.sqrt(np.maximum(0.0, fast_moving_avg(vo_raw ** 2, int(0.24 * SR))) + 1e-12)
-    vo_active = fast_moving_avg(np.clip((vo_env - 0.008) / 0.030, 0.0, 1.0), int(0.55 * SR))
-    duck_gain = 0.28 - 0.145 * vo_active
+    vo_active = fast_moving_avg(np.clip((vo_env - 0.008) / 0.030, 0.0, 1.0), int(0.65 * SR))
+    duck_gain = (0.31 - 0.165 * vo_active) * drop_env
 
     m_rms = np.sqrt(np.mean(0.5 * (mus_l ** 2 + mus_r ** 2)) + 1e-12)
     if m_rms > 1e-6:
-        mus_l *= (0.22 / m_rms); mus_r *= (0.22 / m_rms)
+        mus_l *= (0.21 / m_rms); mus_r *= (0.21 / m_rms)
     mus_l *= duck_gain; mus_r *= duck_gain
 
     stem_music = os.path.join(proj, "stem_music.wav")
@@ -255,18 +434,19 @@ def main():
     mixed_wav = os.path.join(proj, "mixed_audio.wav")
 
     fc = (
-        "[0:a]highpass=f=76,equalizer=f=180:t=q:w=1.2:g=1.4,equalizer=f=3000:t=q:w=1.1:g=2.0,"
-        "equalizer=f=7200:t=q:w=2.0:g=-1.4,acompressor=threshold=-17dB:ratio=3.2:attack=6:release=95:makeup=2.5dB,"
+        "[0:a]highpass=f=74,equalizer=f=165:t=q:w=1.2:g=1.6,equalizer=f=2900:t=q:w=1.1:g=1.8,"
+        "equalizer=f=7200:t=q:w=2.0:g=-1.5,acompressor=threshold=-17dB:ratio=3.0:attack=8:release=105:makeup=2.4dB,"
         "pan=stereo|c0=c0|c1=c0[vo];"
-        "[1:a]equalizer=f=2600:t=q:w=1.1:g=-3.0,highpass=f=34[mus];"
-        "[2:a]highpass=f=40[sfx];"
+        "[1:a]equalizer=f=2500:t=q:w=1.1:g=-3.2,highpass=f=32[mus];"
+        "[2:a]highpass=f=38[sfx];"
         "[vo][mus][sfx]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.92[out]"
     )
     subprocess.run([FFMPEG, "-y", "-i", vo_wav, "-i", stem_music, "-i", stem_sfx, "-filter_complex", fc, "-map", "[out]", "-ar", str(SR), "-ac", "2", premix_wav], check=True, capture_output=True)
 
-    p1 = subprocess.run([FFMPEG, "-y", "-i", premix_wav, "-af", "loudnorm=I=-13.5:TP=-1.1:LRA=5.5:print_format=json", "-f", "null", "-"], capture_output=True, text=True, check=True)
+    target_i = args.lufs
+    p1 = subprocess.run([FFMPEG, "-y", "-i", premix_wav, "-af", f"loudnorm=I={target_i}:TP=-1.1:LRA=5.5:print_format=json", "-f", "null", "-"], capture_output=True, text=True, check=True)
     stats = json.loads(re.search(r"\{[\s\S]*\"input_i\"[\s\S]*?\}", p1.stderr).group(0))
-    ln = (f"loudnorm=I=-13.5:TP=-1.1:LRA=5.5:linear=true:measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
+    ln = (f"loudnorm=I={target_i}:TP=-1.1:LRA=5.5:linear=true:measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
           f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:offset={stats['target_offset']}:print_format=json")
     p2 = subprocess.run([FFMPEG, "-y", "-i", premix_wav, "-af", ln, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", mixed_wav], capture_output=True, text=True, check=True)
     m2 = re.search(r"\{[\s\S]*\"output_i\"[\s\S]*?\}", p2.stderr)

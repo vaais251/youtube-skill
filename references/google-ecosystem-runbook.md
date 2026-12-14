@@ -16,11 +16,15 @@
 | **Impossible-to-Film AI Cinema** | `Video → Ingredients` | **`Veo 3.1 - Lite`** | `16:9 · 720p · 8s · x1` | **`10 credits`** | `12–18` clips (`120–180` cr total) |
 | **Consistent Historical Characters / Sets** | `Video → Ingredients` | **`Veo 3.1 - Lite`** | Attach 1–2 Nano Banana character/room reference images! | **`10 credits`** | Keeps 1975 control room / engineers / futuristic tower 100% consistent across cuts! |
 
-### Documentary Cinema Prompt Formula
+### Documentary Cinema Prompt Formula (`v2.0` — Human Storytelling + Megastructures!)
+Don't waste Google Flow credits on repetitive generic drone flybys! Forensic analysis of Dec 2026 `1M+` breakouts (*Craziest Roads* & *Maldives*) proves the highest-retention AI cinema shots are **Human Drama & Historical Reenactments** paired with impossible physical views:
+- **Human Storytelling Reenactments:** Engineers debating around an architectural blueprint table (`07:30`, `09:36`, `13:12`), a 1960s journalist unfolding a newspaper with an exact headline (`10:48`), a 1970s federal judge slamming a gavel over a Stay Order (`13:30`), 800 AD travelers leading horses across tidal mudflats (`06:00`), or a producer at a vintage mixing board (`12:18`).
+- **Impossible Physical Cinema:** Underwater erupting seamounts, giant photorealistic coral-reef cliff cutaways, future completed megastructures above the clouds.
+
 Always anchor AI clips so they cut invisibly next to real `1080p` documentary footage:
 1. **Single Physically Motivated Camera Move:** `slow sweeping aerial drone orbit`, `slow smooth gimbal push-in`, `steady telephoto tripod shot`, `slow vertical crane ascent`. Never ask for fast whip pans or jump cuts.
-2. **Time-of-Day & Color Polarity:** `golden-hour desert haze`, `moody blue-hour coastal twilight`, `overcast 1975 archival storm lighting with tungsten control-room practicals`.
-3. **Hygiene Suffix:** `photorealistic 35mm documentary cinema, natural lens depth of field, no text, no logos, no subtitles, no film borders.`
+2. **Time-of-Day & Color Polarity:** `golden-hour desert haze`, `moody blue-hour coastal twilight`, `overcast 1975 archival storm lighting with tungsten control-room practicals`, `warm 1970s courtroom wood-panel lighting`.
+3. **Hygiene Suffix:** `photorealistic 35mm documentary cinema, natural lens depth of field, no text, no logos, no subtitles, no film borders.` *(Exception: only request explicit readable text on an in-world newspaper/court document when generating a deliberate historical print prop with Nano Banana 3 first, then animating via Veo Ingredients!)*
 
 ### Post-Download Processing
 - Stage downloaded MP4s in `<project>/flow_clips/` (`F01_...mp4`..`F18_...mp4`).

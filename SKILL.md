@@ -1,119 +1,120 @@
 ---
 name: zem-english-doc
 description: >-
-  End-to-end production and continuous-learning studio for high-retention 16:9 English
-  investigative documentaries (14–18 minutes) modeled on ZemTV's forensic visual & editing DNA.
-  Combines 5-act curiosity scripting, free neural baritone narration (edge-tts), Sculta v0.4.7
-  headless zero-GPU 3D CAD/cutaway animation, Google Flow (Veo 3.1 & Nano Banana 3) AI cinema,
-  Gemini/Google Vids integration, Dark-Emerald Vox/Zem motion boards, torn-paper highlighted
-  proof documents, animated satellite maps, contact-sheet audited 1080p real B-roll,
-  -13.5 LUFS cinematic multi-stem scoring + foley, locked High-CTR A/B/C thumbnails, and a
-  versioned weekly learning audit loop. Use whenever producing an English ZemTV-style
-  documentary, building Sculta 3D explainers, or running a weekly channel-learning upgrade.
+  End-to-end production and continuous-learning studio for broadcast-grade 16:9 English
+  investigative & visual-essay documentaries (14–18 minutes, 24 fps cinema cadence) evolved
+  from frame-by-frame & line-by-line forensic dissection of Dec 2026 1M+ documentary breakouts.
+  Combines two pacing modes (Contemplative Visual Essay & Kinetic Engineering Anthology),
+  warm unhurried neural narration with dramatic micro-pauses, Sculta v0.4.7 + Three.js
+  architectural maquette 3D simulations (soft PCF shadows, PMREM studio reflections, rising water,
+  layer-by-layer build-ups), real Esri Mercator satellite maps with glowing neon border traces,
+  Google Flow (Veo 3.1 & Nano Banana 3) historical human reenactments, sleek Vox/dark-glass
+  visual-essay modules (zero PowerPoint bullet slides!), physically-modeled felt-piano film score
+  + diegetic foley mastered to -14.0 LUFS, smooth xfade cross-dissolves, viewfinder-framed B-roll,
+  3 proven High-CTR thumbnail layouts, and a continuous learning audit loop.
 ---
 
-# `zem-english-doc` — English Investigative Documentary & Continuous Learning Studio
+# `zem-english-doc` (`v2.0.0`) — Broadcast Visual-Essay & Investigative Documentary Studio
 
-Produce broadcast-grade **`1920×1080` (`30 fps`, BT.709)** faceless English documentaries (`14–18 min`, `~2,150–2,450` words) engineered from frame-by-frame telemetry of ZemTV's modern 2026 breakouts (`3.1–4.2s` median shot cadence, `15–23` cuts in the first `60s`, `-13.5 LUFS` punchy narration + dynamic cinematic scoring, and a 7-layer hybrid visual stack).
+Produce broadcast-grade **`1920×1080` (`24 fps` cinema cadence, BT.709)** faceless English documentaries (`14–16 min`, `~2,100–2,350` words) built on the **"Steal Like an Artist"** evolution from Dec 2026 `1M+` documentary breakouts (`Will the Maldives Disappear Under the Sea?` `953K/24h` & `The World's Craziest Roads and Interchanges, Explained` `1.03M/7d`).
 
-> **Default Channel Brand:** **MERIDIAN** (dark-textured minimal `2s` emerald-and-gold `M` logo stinger; override per channel in `project.json`).
-> **Continuous Learning:** This skill is designed to evolve every week via [references/weekly-learning-protocol.md](./references/weekly-learning-protocol.md) and [LEARNING_LOG.md](./LEARNING_LOG.md).
+> **Default Channel Brand:** **MERIDIAN** (override per channel in `project.json`).
+> **Continuous Learning:** Every reference video supplied by the user is dissected frame-by-frame + script line-by-line, logged in [LEARNING_LOG.md](./LEARNING_LOG.md), and converted into concrete upgraded code & craft rules.
+
+---
+
+## Core Philosophy (`v2.0.0` — Non-Negotiable Quality Gates)
+1. **ZERO PowerPoint Bullet Slides:** Never put bullet lists or walls of text on screen. Explain every mechanism with **live animated 3D dioramas, kitchen-table physics models, projection fan charts, icon frequency grids, process flow diagrams, split-screen comparisons, or sketch-paper drawings**.
+2. **One Unified 3D Hero Diorama (Reuse & Evolve):** Instead of disconnected blocky shapes, build **one cohesive architectural maquette or diorama** (`architectural_maquette` / `ocean_diorama` / `dark_lab`) with real soft shadows and PMREM reflections — and evolve it live across the story (rising water, layer-by-layer build-up, cutaway slicing, erosion, glowing failure zones).
+3. **Real Satellite Earth Maps (Zero Flat Polygons):** Always fetch real Mercator-projected satellite tiles via `scripts/fetch_satellite_map.py`, then trace pixel-accurate glowing neon borders, crimson hatched danger zones, curved arcs, and animated clocks.
+4. **Human Cinema in Google Flow (`Veo 3.1`):** Use AI cinema not just for generic skyline flybys, but for **human storytelling & historical reenactments** (engineers over blueprints, courtroom gavel drama, 1960s newsroom headlines, archival expeditions).
+5. **Warm Acoustic Film Score + Breathing Room:** Narrate with calm authority (`+1%`, `-1Hz` + inline `[PAUSE:0.75]` suspense beats) over physically-modeled **felt-hammer piano + warm chamber strings + diegetic foley + silence-before-impact drops** (`-14.0 LUFS`).
+6. **Cinema `24 fps` + Smooth Cross-Dissolves + Viewfinder Unification:** Blend hard cuts with silky `0.42s` cross-dissolves, wrap mismatched archival/news clips inside the **viewfinder frame**, and enforce **zero blank-image renders & B-roll visual diversity**.
 
 ---
 
 ## Core 8-Stage Production Pipeline
 
-### Stage 1: Forensic Topic Selection & Primary-Source Fact Lock
+### Stage 1: Format Mode Selection & Primary-Source Fact Lock
 - Read [references/zemtv-editing-bible.md](./references/zemtv-editing-bible.md).
-- Pick a high-curiosity premise from the 5 proven pillars (*Mega Constructions*, *Engineering Mysteries*, *True Disasters & Cover-Ups*, *Extreme Geography/Science*, *Geopolitical Heists*).
-- Verify every date, height, depth, cost, engineer/leader name, and primary-source report (`Reuters`, `UNESCO`, `USGS`, `NASA`, peer-reviewed studies) via `search_web`. Save exact verifiable quotes for Highlighted Proof Doc shots.
+- Choose **Mode A — Deep Mystery / Science Visual Essay** (`~85s` cinematic cold open, smooth dissolves, recurring 3D hero diorama, `contemplative_piano` score) OR **Mode B — Multi-Marvel Engineering Anthology** (`~28s` rapid-fire trailer montage cold open, `22+` cuts in first 60s, 6–7 two-minute case studies, `wonder_engineering` score).
+- Verify every date, dimension, cost, and human anecdote via `search_web`. Find at least **1 unforgettable human/pop-culture story twist** (e.g., an underwater cabinet meeting, a federal judge's stay order, a viral nickname).
 
-### Stage 2: 5-Act Investigative Script (`script.json`)
-- Structure every `14–16 min` video (`~2,200–2,350` spoken words) around:
-  1. **Cold Open Hook (`0:00–0:58`):** Stakes bomb (`0–8s`) → satellite/time pivot (`8–18s`) → concrete twist (`18–28s`) → **3–4 rapid-fire open-loop questions** (`28–55s`) → sub-hit → **`2s` Brand Logo Stinger (`0:58–1:00`)**.
-  2. **Act 1 — Human Origin & Rivalry (`1:00–3:30`)**
-  3. **Act 2 — Scale, Blueprint & Persistent Scoreboard (`3:30–7:30`)** — lock **one recurring visual gauge** (height ruler, depth meter, flood level) + at least **2 everyday physical analogies** (stacked landmarks, garden hose pressure, cars on a hook).
-  4. **Act 3 — The Twist / Structural Crisis (`7:30–11:30`)** — reveal the physical failure mechanism with `Sculta` 3D cutaways + highlighted news/report proofs.
-  5. **Act 4 — The Comeback / Climax / Breakthrough (`11:30–14:30`)**
-  6. **Act 5 — Universal Zoom-Out & Debate Question (`14:30–15:30`)**
-- Keep authentic spellings in `text` and put phonetic pronunciations strictly inside `pronunciation_map`.
+### Stage 2: Logical-Chain Script (`script.json`)
+- Every act links via **"But → Therefore → Paradox → Nuance"** (never flat trivia lists!).
+- Include:
+  1. **Counter-Intuitive Paradox Hook** in the Cold Open (paid off dramatically in Act 3/4!).
+  2. **2+ Everyday Physical / Kitchen-Table Analogies** (human arm's length, floating ice cube in a glass, cold vs warm beaker, stacked buildings).
+  3. **Honest Limits of Every Solution** (never naive hype — always show the trade-off!).
+  4. Inline **`[PAUSE:0.75]`** markers right before major reveals/country names/twists.
+  5. Authentic spellings in `text`, phonetic guides strictly inside `pronunciation_map` (zero hyphens inside respellings).
 
-### Stage 3: Neural Voiceover, Word Timings & Verbatim `.srt`
+### Stage 3: Expressive Neural Voiceover, Word Timings & Verbatim `.srt`
 ```powershell
 python "<skill_dir>/scripts/gen_vo.py" --project "<project>"
 ```
-- Default free voice: **`en-US-AndrewMultilingualNeural`** (`rate="+4%"`, `pitch="-1Hz"`). Optional thriller preset: `en-US-ChristopherNeural` (`+4%`, `-2Hz`) or investigative preset: `en-US-BrianMultilingualNeural` (`+3%`, `-1Hz`).
-- Exports `narration_raw.wav` (`48 kHz`), `timing.json` (word-level timestamps), and `subtitles.srt`. Verify runtime lands in target window (`14:00–16:30`) before generating visuals.
+- Default: `en-US-AndrewMultilingualNeural` (`rate="+1%"`, `pitch="-1Hz"`, `fps=24`), with optional per-segment `rate`/`pitch` overrides.
+- Exports `narration_raw.wav` (`48 kHz`), `timing.json`, and verbatim `subtitles.srt`.
 
-### Stage 4: `Sculta` (`v0.4.7`) Headless 3D Cutaways & Blueprints
+### Stage 4: `Sculta` (`v0.4.7`) + Three.js Architectural Maquette 3D (`1080p24`)
 - Read [references/sculta-3d-documentary-guide.md](./references/sculta-3d-documentary-guide.md).
-- Author declarative `.sculta` recipes (`<project>/sculta/*.sculta`) for every core physical/engineering structure (skyscrapers, foundation piles, borehole casings, dams, turbines, shafts).
-- Compile watertight `.glb` + `.svg` blueprints in milliseconds via `%LOCALAPPDATA%\sculta\bin\sculta.exe` (`--strict --scene`) and render `1080p30` animated camera orbits, slice reveals, and glowing callouts via Three.js headless Chrome:
+- Author clean multi-part `.sculta` recipes (`<project>/sculta/*.sculta`), compile watertight `.glb` + `.svg` blueprints via `sculta.exe --strict --scene`, and animate with soft PCF shadows, PMREM reflections, rising water, `layer_build`, `clip_reveal`, and 3D-world-projected frosted-glass callouts:
 ```powershell
 node "<skill_dir>/scripts/sculta_render_3d.mjs" --project "<project>" --preview
-node "<skill_dir>/scripts/sculta_render_3d.mjs" --project "<project>"
+node "<skill_dir>/scripts/sculta_render_3d.mjs" --project "<project>" --fps 24
 ```
-- **Mandatory Visual Gate:** Inspect every `--preview` PNG with `read_file` before full `30 fps` rendering.
+- **Mandatory Visual Gate:** Inspect every `--preview` PNG with `read_file` before full rendering.
 
 ### Stage 5: Google Flow (`Veo 3.1` + `Nano Banana 3`), Gemini & Google Vids
 - Read [references/google-ecosystem-runbook.md](./references/google-ecosystem-runbook.md).
-- Launch a `browser` subagent (`Model: "flash"`) to `https://flow.google.com`. If redirected to `accounts.google.com`, pause immediately and ask the user to sign in inside the browser pane, then resume via `send_message`.
-- **Credit-Disciplined Generation:**
-  - `3` thumbnail base hero artworks + `4–6` custom cutaway/hero plates via **`Image → Nano Banana 3`** (`16:9 · 2k · x1` = **`0 credits`**) or `image-generator`.
-  - `12–20` impossible-to-film AI cinema clips (historical reenactments, future completed megastructures, subterranean/extreme reveals) via **`Video → Ingredients → Veo 3.1 - Lite`** (`16:9 · 720p · 8s · x1` = `10 credits`/clip). Stage in `<project>/flow_clips/`.
-- Use **Gemini** (research synthesis, alternative hooks, optional expressive studio TTS) and **Google Vids** (optional cloud storyboard review / rough-cut sharing) as documented in the runbook.
+- Launch a `browser` subagent (`Model: "flash"`) to `https://flow.google.com` (pause for user sign-in if redirected to `accounts.google.com`).
+- Generate `3` text-free `2K` thumbnail artworks (`Nano Banana 3`, `0 credits`) + `4–6` hyper-detailed cutaway plates (`0 credits`) + `12–18` `Veo 3.1 - Lite` (`10 credits`/clip) **human storytelling reenactments & impossible-to-film cinema clips**.
 
-### Stage 6: Audited Real `1080p` B-Roll & Motion-Graphics / Map Clips
-- Download clean, muted `1080p` real-world B-roll (Pexels, Pixabay, Wikimedia, NASA/USGS, and short audited documentary/news clips) via direct HTTPS streams:
+### Stage 6: Real Satellite Maps, Audited `1080p` B-Roll & Visual-Essay Motion Graphics
+- Fetch real high-res Mercator satellite basemaps (never flat polygons!):
+```powershell
+python "<skill_dir>/scripts/fetch_satellite_map.py" --out "<project>/maps/region.png" --lat <LAT> --lon <LON> --zoom <Z> --style dark_satellite
+```
+- Acquire clean muted `1080p` real B-roll & visually audit every contact sheet (`read_file`):
 ```powershell
 python "<skill_dir>/scripts/download_broll.py" --project "<project>" --jobs "<project>/broll_jobs.json"
 python "<skill_dir>/scripts/make_contacts.py" --project "<project>"
 ```
-- **Mandatory Visual Gate:** Inspect **every** contact sheet in `<project>/contact_sheets/` with `read_file`. Hard-ban (`BANNED_CLIPS`) any source with watermarks, burned-in captions, logos, or shaky vlogger faces.
-- Build & render `<project>/motion_clips.html` (Dark-Emerald Vox/Zem boards, cutout biography cards, persistent scale scoreboards, animated desaturated satellite maps, torn-paper highlighted proof docs, 2.5D Ken Burns Nano Banana plates, and the `2s` channel logo stinger):
+- Build `<project>/motion_clips.html` using v2.0 `zem_motion_studio.js` (`drawRealSatelliteMap`, `drawViewfinderFrame`, `drawProjectionChart`, `drawIconMatrix`, `drawProcessFlow`, `drawPillarCards`, `drawChallengeGrid`, `drawSplitComparison`, `drawQuadCityGrid`, `drawSketchPaperSurface`, `drawProofDocument`, `drawBrandStinger`) and render with the mandatory **Asset Integrity Gate**:
 ```powershell
 node "<skill_dir>/scripts/render_motion_clips.mjs" --project "<project>" --preview
-node "<skill_dir>/scripts/render_motion_clips.mjs" --project "<project>"
+node "<skill_dir>/scripts/render_motion_clips.mjs" --project "<project>" --fps 24
 ```
-- Inspect all `--preview` PNGs with `read_file` to guarantee zero text clipping or overlap before rendering full `30 fps` MP4s.
+- Inspect EVERY preview PNG with `read_file`. Zero blank plates, zero bullet slides, zero clipping.
 
-### Stage 7: ZemTV Cinematic Score, Foley SFX & Broadcast `-13.5 LUFS` Master
+### Stage 7: Felt-Piano Film Score, Diegetic Foley & Broadcast `-14.0 LUFS` Master
 ```powershell
-python "<skill_dir>/scripts/compose_zem_audio.py" --project "<project>"
+python "<skill_dir>/scripts/compose_zem_audio.py" --project "<project>" --lufs -14.0
 ```
-- Generates dynamic 6-mood narrative scoring (*Trailer Tension → Investigative Strings → Engineering Pulse → Dark Crisis → Climax Percussion → Reflective Outro*), injects beat-timed whooshes, sub-hits, mechanical ticks, and paper/highlighter SFX from `sfx_cues.json`, applies O(N) smooth voice ducking, and masters via 2-pass `loudnorm` to **`-13.5 LUFS`**, **`≤ -1.0 dBTP`**, `LRA ~3.5–4.5 LU`.
+- Synthesizes warm felt-hammer piano + legato chamber strings + stereo hall reverb across 8 moods, injects 12 foley/ambient SFX + `silence_drop` cues from `sfx_cues.json`, applies O(N) voice ducking, and masters via 2-pass `loudnorm` to **`-14.0 LUFS`**, **`≤ -1.0 dBTP`**.
 
-### Stage 8: Fast-Paced Assembly (`~3.2s` Median Cut), High-CTR Thumbnails & 24-Frame QA
-- Build `<project>/edl_audited.json` enforcing **zero timestamp overlaps**, **zero banned clips**, `15–22` cuts in the first `60s`, and `3.0–4.5s` median shot duration (combining all 7 visual layers!).
-- Assemble uniform `1080p30` BT.709 chunks, composite subtle year stamps/badges, and lossless stream-copy mux:
+### Stage 8: Smooth-Transition `1080p24` Assembly, 3-Layout High-CTR Thumbnails & 24-Frame QA
+- Build `<project>/edl_audited.json` using `"trans": "dissolve" | "dip_black" | "cut"`, `"frame": "viewfinder"` for archival/mixed clips, and sleek `"caption": "TITLE|subtitle"` glass pills.
+- Run EDL overlap + visual diversity audit and render final master:
 ```powershell
-python "<skill_dir>/scripts/assemble_master.py" --project "<project>" --out "<workspace>/<Title>.mp4"
+python "<skill_dir>/scripts/assemble_master.py" --project "<project>" --out "<workspace>/<Title>.mp4" --fps 24
 ```
-- Render 3 locked A/B/C High-CTR thumbnails (`1280×720`) + `180px` mobile feed consistency matrix ([references/thumbnail-system.md](./references/thumbnail-system.md)):
+- Render 3 High-CTR A/B/C thumbnails (`banner_top`, `grunge_left`, `left` layouts) + `180px` mobile matrix ([references/thumbnail-system.md](./references/thumbnail-system.md)):
 ```powershell
 node "<skill_dir>/scripts/render_thumbnails.mjs" --config "<project>/thumbnails_config.json"
 ```
-- Run technical verification & 24-frame full-master audit sheet and inspect with `read_file`:
+- Verify streams + inspect 24-frame full-master audit sheet with `read_file`:
 ```powershell
 python "<skill_dir>/scripts/verify_master.py" --video "<workspace>/<Title>.mp4" --out "<project>/final_verify_sheet.jpg"
 ```
 
 ---
 
-## Weekly Continuous Learning Loop
-When the user runs a scheduled weekly learning session (or triggers `/schedule` / `/learn`), follow [references/weekly-learning-protocol.md](./references/weekly-learning-protocol.md) and execute:
-```powershell
-python "<skill_dir>/scripts/weekly_channel_audit.py" --out "<skill_dir>/audits/$(Get-Date -Format yyyy-MM-dd)"
-```
-Log verified improvements in [LEARNING_LOG.md](./LEARNING_LOG.md) and bump [CHANGELOG.md](./CHANGELOG.md) so the GitHub repository compounds in quality every single week.
-
----
-
 ## Reference Library & Executable Scripts
-- **Editing, Pacing & Sourcing Bible:** [references/zemtv-editing-bible.md](./references/zemtv-editing-bible.md)
-- **Sculta 3D Documentary Guide:** [references/sculta-3d-documentary-guide.md](./references/sculta-3d-documentary-guide.md)
+- **Editing, Scripting & Visual-Essay Bible (`v2.0`):** [references/zemtv-editing-bible.md](./references/zemtv-editing-bible.md)
+- **Sculta Architectural Maquette 3D Guide (`v2.0`):** [references/sculta-3d-documentary-guide.md](./references/sculta-3d-documentary-guide.md)
 - **Google Flow, Gemini & Google Vids Runbook:** [references/google-ecosystem-runbook.md](./references/google-ecosystem-runbook.md)
-- **High-CTR Thumbnail System:** [references/thumbnail-system.md](./references/thumbnail-system.md)
-- **Weekly Learning Protocol:** [references/weekly-learning-protocol.md](./references/weekly-learning-protocol.md)
-- **Templates & SDK:** [resources/zem_motion_studio.js](./resources/zem_motion_studio.js) | [resources/sculta_stage.html](./resources/sculta_stage.html) | [resources/thumbnail_template.html](./resources/thumbnail_template.html)
-- **Production Scripts:** [scripts/gen_vo.py](./scripts/gen_vo.py) | [scripts/sculta_render_3d.mjs](./scripts/sculta_render_3d.mjs) | [scripts/render_motion_clips.mjs](./scripts/render_motion_clips.mjs) | [scripts/download_broll.py](./scripts/download_broll.py) | [scripts/make_contacts.py](./scripts/make_contacts.py) | [scripts/compose_zem_audio.py](./scripts/compose_zem_audio.py) | [scripts/assemble_master.py](./scripts/assemble_master.py) | [scripts/render_thumbnails.mjs](./scripts/render_thumbnails.mjs) | [scripts/verify_master.py](./scripts/verify_master.py) | [scripts/weekly_channel_audit.py](./scripts/weekly_channel_audit.py)
+- **High-CTR Thumbnail System (`v2.0`):** [references/thumbnail-system.md](./references/thumbnail-system.md)
+- **Weekly Learning Protocol & Log:** [references/weekly-learning-protocol.md](./references/weekly-learning-protocol.md) | [LEARNING_LOG.md](./LEARNING_LOG.md)
+- **Templates & SDK (`v2.0`):** [resources/zem_motion_studio.js](./resources/zem_motion_studio.js) | [resources/sculta_stage.html](./resources/sculta_stage.html) | [resources/thumbnail_template.html](./resources/thumbnail_template.html)
+- **Production Scripts (`v2.0`):** [scripts/fetch_satellite_map.py](./scripts/fetch_satellite_map.py) | [scripts/gen_vo.py](./scripts/gen_vo.py) | [scripts/sculta_render_3d.mjs](./scripts/sculta_render_3d.mjs) | [scripts/render_motion_clips.mjs](./scripts/render_motion_clips.mjs) | [scripts/download_broll.py](./scripts/download_broll.py) | [scripts/make_contacts.py](./scripts/make_contacts.py) | [scripts/compose_zem_audio.py](./scripts/compose_zem_audio.py) | [scripts/assemble_master.py](./scripts/assemble_master.py) | [scripts/render_thumbnails.mjs](./scripts/render_thumbnails.mjs) | [scripts/verify_master.py](./scripts/verify_master.py) | [scripts/weekly_channel_audit.py](./scripts/weekly_channel_audit.py)

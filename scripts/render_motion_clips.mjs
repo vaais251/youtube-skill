@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * zem-english-doc — 1080p30 Motion Boards, Satellite Maps, Proof Docs & 2.5D Plates Renderer.
+ * zem-english-doc v2.0 — 1080p24/30 Motion Boards, Real Satellite Maps, Visual Essays & Proof Docs Renderer.
  * Drives <project>/motion_clips.html (importing /sdk/zem_motion_studio.js) via headless Chrome CDP.
  *
- * Page contract:
- *   window.MOTION_CLIPS = [{ id, dur, preview_t? }, ...]
- *   window.renderClip(id, t)  -> draws frame at time t (seconds) on the 1920x1080 canvas
- *   window.__MOTION_READY__   -> true once all images/assets are preloaded
+ * v2.0 Quality Gates:
+ *   - Verifies ALL preloaded images succeeded (hard-fails if window.__MISSING_ASSETS__ is non-empty
+ *     or any <img> failed to load — eliminates blank-plate renders forever!).
+ *   - Default 24 fps cinema cadence (configurable via --fps 24 | 30).
  *
  * Usage:
- *   node render_motion_clips.mjs --project "<project_dir>" [--preview] [--only "<id>"]
+ *   node render_motion_clips.mjs --project "<project_dir>" [--preview] [--only "<id>"] [--fps 24]
  */
 import http from 'http';
 import fs from 'fs';
@@ -56,6 +56,7 @@ async function main() {
   const proj = path.resolve(getArg('--project') || '.');
   const preview = process.argv.includes('--preview');
   const onlyId = getArg('--only');
+  const fps = Number(getArg('--fps') || 24);
   const htmlPath = path.join(proj, 'motion_clips.html');
   if (!fs.existsSync(htmlPath)) throw new Error(`Missing ${htmlPath}`);
 
@@ -64,13 +65,17 @@ async function main() {
   fs.mkdirSync(prevDir, { recursive: true });
   fs.mkdirSync(outDir, { recursive: true });
 
+  const notFound = [];
   const server = http.createServer((req, res) => {
     const clean = decodeURIComponent((req.url || '/').split('?')[0]);
     let fp = null;
     if (clean === '/' || clean === '/motion_clips.html') fp = htmlPath;
     else if (clean.startsWith('/sdk/')) fp = path.join(RES_DIR, clean.slice('/sdk/'.length));
     else fp = path.join(proj, clean.replace(/^\/+/, ''));
-    if (!fp || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { res.writeHead(404); res.end('Not found'); return; }
+    if (!fp || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
+      if (clean !== '/favicon.ico') notFound.push(clean);
+      res.writeHead(404); res.end('Not found'); return;
+    }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(fp).pipe(res);
   });
@@ -123,13 +128,21 @@ async function main() {
   try {
     await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-    for (let i = 0; i < 80; i++) {
-      if (await evalJS('Boolean(window.__MOTION_READY__)')) break;
+    let ready = false;
+    for (let i = 0; i < 120; i++) {
+      if (await evalJS('Boolean(window.__MOTION_READY__)')) { ready = true; break; }
       await new Promise(r => setTimeout(r, 150));
     }
+    if (!ready) throw new Error('Timed out waiting for window.__MOTION_READY__');
+
+    // Mandatory Asset Integrity Gate (fixes silent blank-plate bug!)
+    const missing = await evalJS('window.__MISSING_ASSETS__ || []');
+    if (missing.length > 0 || notFound.length > 0) {
+      throw new Error(`ASSET LOAD GATE FAILED! Missing assets: ${JSON.stringify(missing)} | HTTP 404s: ${JSON.stringify(notFound)}`);
+    }
+
     const clips = (await evalJS('window.MOTION_CLIPS || []')).filter(c => !onlyId || c.id === onlyId);
     const ffmpegExe = preview ? null : findFfmpeg();
-    const fps = 30;
 
     for (const c of clips) {
       if (preview) {

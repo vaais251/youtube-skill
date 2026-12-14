@@ -40,3 +40,44 @@ This journal tracks every forensic audit, frame-by-frame discovery, tool upgrade
 4. **Dynamic Badge Sizing:** Biography/dossier card badges must always compute width dynamically from `ctx.measureText(...) + padding` so longer labels never clip past the yellow pill.
 5. **Google Flow Credit Discipline:** Produced a full `14:59` hybrid documentary with `4` `2K` `Nano Banana 3` artworks (`0` credits) + `12` `Veo 3.1 - Lite` (`720p · 8s · x1`) AI cinema clips for just **`120` credits total** (preserving `~760/880` credits).
 
+---
+
+## Session 002 — 2026-12-14 (Dec 2026 Reference Audit: *Maldives* & *Craziest Roads* → `v2.0.0` Overhaul)
+
+### Sources Audited (Frame-by-Frame Contact Sheets + Full Audio + `scdet` + `loudnorm`)
+1. **Ref 1 — `eC1orslCAnE` (*Will the Maldives Disappear Under the Sea?* — Zem TV, Dec 13, 2026):**
+   - **Performance:** `953,256` views in ~24 hours (`14,696` likes), `15:01` (`901s`), `23.98 fps`.
+   - **Telemetry:** `39` hard cuts (heavy smooth cross-dissolves + continuous animated 3D simulations), `-14.98 LUFS` (`+1.33 dBTP`, `LRA 2.90 LU`).
+   - **Breakthrough DNA:** ONE unified low-poly 3D coral-island diorama reused across **11 distinct physical simulations** (rising sea, volcanic atoll growth, freshwater lens intrusion, wave attenuation, shifting sandbar eroding houses, Hulhumalé +2m reclamation, seawall corrosion, floating city, twilight mood); kitchen-table 3D glass beaker experiments (thermal expansion molecules + Archimedes floating vs land-ice melt); World Bank uncertainty fan-cone chart; `ONE BOX = ONE YEAR` icon frequency grid; Reverse Osmosis flow schematic; 3-card & 4-card vertical photo pillars; 2×2 dimmed-to-lit quad city reveal; viewfinder-framed archival footage; intimate felt-piano + strings score with deliberate suspense pauses; `banner_top` tilted yellow-ribbon thumbnail with horizon flare.
+2. **Ref 2 — `DVkWgaseq5k` (*The World's Craziest Roads and Interchanges, Explained* — Zem TV, Dec 7, 2026):**
+   - **Performance:** `1,032,193` views in 7 days (`19,166` likes), `15:36` (`936s`), `23.98 fps`.
+   - **Telemetry:** `176` cuts, **`22` cuts in first `60s` (`2.73s/cut`)**, `4.09s` median shot, `28.5s` trailer montage cold open → stinger, `-12.54 LUFS` (`+1.57 dBTP`, `LRA 2.80 LU`).
+   - **Breakthrough DNA:** 7 two-minute engineering mini-documentaries (Gibraltar Runway Crossing, Passage du Gois France, Eysturoy Jellyfish Subsea Roundabout, Laguna Garzón Ring Bridge, Birmingham & Atlanta Spaghetti Junctions, Judge Harry Pregerson 5-Level Interchange, Shanghai Nanpu Spiral Bridge); real dark satellite maps with glowing neon borders, crimson hatched terrain, and animated travel clocks; tactile off-white sketch-paper tide/sediment drawings; daylight architectural-maquette 3D layer-by-layer build-ups (`559 CONCRETE PILLARS`, `13 STOREYS`, straight-ramp-to-spiral morph); AI historical & human storytelling reenactments (engineers over blueprints, 1960s newspaper, 1970s courtroom gavel stay-order, OutKast studio, 800 AD horses); diegetic foley SFX; `grunge_left` optical-paradox thumbnail.
+
+### Brutal Honest Audit of Episode 01 (*Why Burj Khalifa's Future Is in Danger*)
+Caught **7 concrete gaps** explaining why Episode 01 wasn't ready for upload yet:
+1. **PowerPoint Bullet Slides:** `M04_bio_alwaleed.png` & `M08_freeze_timeline.png` rendered flat bullet lists + clip-art polygons on an empty green grid.
+2. **Blank Image Bug:** `M12_piles_25d_plate.png` silently rendered a blank dark background with a red arrow pointing at nothing because no asset-load gate caught the missing image.
+3. **Crude Flat-Polygon Maps:** `M01_arabia_map.png` used a 12-vertex gray polygon instead of real satellite earth imagery.
+4. **Unshadowed Blocky 3D:** `sculta_stage.html v1.0` lacked shadow maps, environment reflections, ground context, and mechanism animations — making 3D towers look like static low-poly blocks.
+5. **100% Harsh Hard Cuts & B-Roll Repetition:** `assemble_master.py v1.0` had zero cross-dissolves, no viewfinder framing for mixed clips, and visually repeated the same Dubai road / Jeddah drone shots.
+6. **Synthetic Buzzing Audio & Rushed Voice:** `compose_zem_audio.py v1.0` used raw sine pads/plucks with zero hall reverb or ambient beds; `gen_vo.py` ran at `+4%` with tiny `0.15s` pauses.
+7. **Single Heavy Typography Style:** Overused loud `Impact` all-caps blocks inside the video instead of sleek modern frosted-glass sans-serif HUD pills.
+
+### Concrete Code & Craft Upgrades Shipped in `v2.0.0`
+- Added `scripts/fetch_satellite_map.py` (real Esri World Imagery / Carto Dark tile stitcher + Mercator JSON projector).
+- Rebuilt `resources/zem_motion_studio.js` (v2.0) with 10 modern visual-essay modules + sleek frosted-glass pills + mandatory image preloader check.
+- Added Asset Integrity Gate to `scripts/render_motion_clips.mjs` (hard-fails on any missing image/404).
+- Upgraded `resources/sculta_stage.html` & `scripts/sculta_render_3d.mjs` to architectural-maquette cinema: 2048×2048 PCF soft shadows, procedural PMREM studio reflections, 4 studio presets, procedural clay city blocks, animated translucent water, `clip_reveal`, per-part `layer_build`/`move`/`rotate`/`pulse_emissive`, and 3D-world-projected minimalist callouts.
+- Rebuilt `scripts/compose_zem_audio.py` with physically-modeled felt-hammer acoustic piano, warm chamber strings, FFT stereo hall convolution reverb, 8 moods, 12 foley/ambient SFX, and dramatic `silence_drop` dips.
+- Upgraded `scripts/gen_vo.py` (`+1%` calm default, per-segment rate/pitch, inline `[PAUSE:x.x]` dramatic pause support, `24 fps`).
+- Upgraded `scripts/assemble_master.py` (batched `xfade` cross-dissolves/dip-to-black, `"frame": "viewfinder"`, sleek Segoe UI glass captions, `24 fps`, visual diversity audit).
+- Added `banner_top` & `grunge_left` High-CTR layouts to `resources/thumbnail_template.html`.
+- Archived complete frame-by-frame & line-by-line dissection in `audits/2026-12-14_ref_audit_maldives_and_roads/FORENSIC_ANALYSIS.md`.
+
+### Next Self-Learning Experiment Queue
+- [ ] Test **Kokoro-82M** (Apache 2.0 local neural TTS) and **Gemini Studio Audio** against `en-US-AndrewMultilingualNeural` (`+1%`) for emotional range on dramatic Cold Opens.
+- [ ] Evaluate **BBC Symphony Orchestra Discover / Pianobook `.sf2`** sampled piano/strings rendering via FluidSynth/Python as an optional acoustic score upgrade alongside our built-in physical-model piano.
+- [ ] Add automated GeoJSON country-border fetcher (`Natural Earth 50m`) into `fetch_satellite_map.py` so country neon outlines generate automatically from a country name (`--country Spain`).
+
+

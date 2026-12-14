@@ -114,7 +114,7 @@ async function main() {
         align: v.align || 'left',
         badge: v.badge || '',
         badgeStyle: v.badgeStyle || 'red',
-        size: String(v.size || 112),
+        ...(v.size ? { size: String(v.size) } : {}),
         lines: JSON.stringify(v.lines || []),
         ...(v.arrow ? { arrow: v.arrow } : {}),
       });

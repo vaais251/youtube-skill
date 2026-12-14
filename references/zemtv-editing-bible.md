@@ -1,65 +1,64 @@
-# ZemTV Editing, Pacing, Script & Visual Sourcing Bible
+# ZemTV Evolution 2.0 — Editing, Scripting, Pacing & Visual-Essay Bible
 
-Derived directly from frame-by-frame dissection of 4 flagship 2026 ZemTV uploads (`uecbYMKiW2M`, `imLzDt_Imh4`, `VTzBevGNqPM`, `euGW4EWOE1Q`) plus 24-video thumbnail grid telemetry.
+Upgraded from Session 001 (4 mid-2026 videos) + **Session 002 (Dec 2026 1M+ breakouts: `eC1orslCAnE` *Will the Maldives Disappear Under the Sea?* `953K/24h` & `DVkWgaseq5k` *World's Craziest Roads & Interchanges, Explained* `1.03M/7d`)**.
 
 ---
 
-## 1. Exact Pacing & Cut Telemetry
-| Segment | Target Cut Rhythm | Visual Rule |
+## 1. Two Proven Documentary Pacing Modes (Both `23.98 / 24 fps` Cinema Cadence!)
+
+Never force every topic into one frantic cut speed. Match the pacing mode to the premise:
+
+| Dimension | Mode A — Deep Mystery / Science Visual Essay (`Maldives`) | Mode B — Multi-Marvel Engineering Anthology (`Craziest Roads`) |
 |---|---|---|
-| **Cold Open (`0:00–0:58`)** | **`2.6–4.0s` / cut** (`15–23` cuts in 60s) | Never let a frame sit flat. Alternate dramatic aerial → satellite zoom → close-up anomaly → 3D/AI flash → open-loop question teases. |
-| **Brand Stinger (`0:58–1:00`)** | **`2.0s`** | Minimal matte charcoal texture (`#0A0E12`), subtle grain, centered emerald-and-gold channel badge (`M` for MERIDIAN), sub-bass hit + whoosh. |
-| **Body Acts (`1:00–14:30`)** | **`3.1–4.5s` median shot** (max `7.5s` only during continuous 3D camera orbit or animated schematic build) | Every spoken beat gets a purposeful visual shift. Never leave static stock footage looping longer than `5s`. |
-| **Outro (`14:30–15:30`)** | **`4.5–6.0s`** | Pull back to majestic golden/blue-hour aerials + final reflective thesis + direct debate question for comments. |
+| **Best Topics** | Single deep mystery, climate/geography threat, mega-engineering deep dive, hidden history | Top-N marvels, craziest structures, global engineering comparisons |
+| **Cold Open** | `75–90s` hypnotic cinema opening → names subject at ~`0:25` → poses **counter-intuitive paradox** at `1:10` → Stinger at `1:28` | `28–30s` rapid-fire trailer montage (`1.5–2.5s`/shot) teasing all 6–7 marvels → Stinger right at `0:28.5`! |
+| **Cut Cadence** | Smooth `0.4–0.6s` cross-dissolves + continuous `6–12s` animated 3D simulations & charts (`39` hard cuts, constant internal motion) | High-energy `22` cuts in first `60s` (`2.73s/cut`), `4.09s` median shot across `176` cuts |
+| **Audio Score** | `contemplative_piano` (`-14.5` to `-14.0 LUFS`): warm felt piano + chamber strings + long breathing pauses | `wonder_engineering` (`-13.5 LUFS`): curious rhythmic arps + bright strings + crisp diegetic foley (waves, trains, jets, gavel) |
+| **Narrative Spine** | One continuous logical domino chain (*Origin → Physics → Hidden Crisis → Paradox Payoff → 3 Fixes + Limits → Poetic Thesis*) | 6–7 self-contained `2-min` micro-documentaries (*Hook → Map Zoom → Constraint → 3D Build → Human Twist → Payoff*) |
 
 ---
 
-## 2. The 7-Layer Visual Decision Matrix (When to Use What)
+## 2. The 8-Layer Visual Craft Matrix (`v2.0` — Zero PowerPoint Slides!)
 
-### Layer 1: Audited Real `1080p` Documentary & News B-Roll (`30–45%`)
-- **Use when:** Showing real modern places (Dubai skyline, construction cranes, real rivers, NASA rockets), authentic historical newsreels, press conferences, or **everyday physical analogies** (thumb squeezing a garden hose to explain hydraulic pressure; traffic jam for congestion).
-- **Where to source cleanly (zero watermarks):**
-  1. **Pexels & Pixabay** (100% royalty-free 1080p/4K aerials, nature, construction, everyday analogies).
-  2. **Wikimedia Commons & NASA / USGS / NOAA Public Domain Archives** (historical photos, space/earth footage, official engineering video).
-  3. **Internet Archive (`archive.org`) & Prelinger Archives** (1950s–1990s industrial, Soviet, Cold War, aviation, and archival newsreels).
-  4. **Clean Documentary/Drone 1080p Pools (Transformative Fair Use):** Short `2–4s` excerpts, **100% muted**, color-matched, visually verified on contact sheets, credited in end manifest. Hard-ban any clip with channel logos, stock watermarks, burned-in captions, or talking-head vloggers.
-
-### Layer 2: Google Flow (`Veo 3.1 - Lite`) AI Cinema (`15–30%`)
-- **Use when:** The narrative calls for something **physically impossible to film**:
-  - Historical moments with zero footage (1877 Congo expedition canoes, 1975 Banqiao control room crisis, 1969 family watching Apollo 11).
-  - Unbuilt future megastructures (finished 1,008m Jeddah Tower piercing the clouds, future luxury sky terrace).
-  - Extreme environments (deep inside Earth's crust, underwater canyon abyss, inside a dam breach).
-- **Editing treatment:** Mute Flow audio (`-an`), crop-upscale `1.07×` Lanczos (`720p → 1080p`) to remove any subtle edge artifacts, apply adaptive `setpts` (`1.05×–1.25×`) for smooth cinematic motion.
-
-### Layer 3: `Sculta` (`v0.4.7`) + Three.js 3D Animated Cutaways (`10–18%`)
-- **Use when:** Explaining **how a physical structure or mechanism actually works or fails** — skyscraper Y-buttressed cores, 110m foundation piles vs 50m piles, turbodrill bits inside bedrock, concrete pumps reaching 600m+, jammed dam sluice gates, elevator counterweights, submarine pressure hulls.
-- **Why it beats flat diagrams:** Real rotating 3D geometry with depth shadows, smooth orbital camera moves, glowing crimson failure zones, and crisp white/gold vector callout pins.
-
-### Layer 4: Dark-Emerald Motion Boards & Persistent Scoreboards (`12–18%`)
-- **Use when:**
-  - Introducing a key person/entity (cutout portrait right + warm serif name/title left on `#071A14` dark emerald matte!).
-  - Comparing 2 rivals or stats (`Burj Khalifa 828m` vs `Jeddah Tower 1,008m`; `Congo 1.25M ft³/s` vs `Mississippi 590K ft³/s`).
-  - Tracking progress across the whole video with a **Persistent Visual Scoreboard** (e.g., Floor/Height Progress Ruler from `0m → 1,008m`, or Depth Gauge `0 km → 15 km`).
-  - Everyday physical scale stacks (stacking landmarks or `300+` cars on a crane hook).
-
-### Layer 5: `Nano Banana 3` High-Res Plates (`2.5D` Animated) (`8–12%`)
-- **Use when:** You need hyper-detailed **photorealistic cutaway artwork** (underground geological strata showing concrete piles penetrating coastal limestone & saltwater sand; anatomical interior views) OR **stylized hero plates** animated via smooth 2.5D Ken Burns zoom + animated vector rulers/arrows/labels. Also powers **100% of Thumbnail Base Artworks** (`0 credits` in Flow or via `image-generator`).
-
-### Layer 6: Tactical Desaturated Satellite Maps (`5–8%`)
-- **Use when:** Introducing any geography, distance (`1,800 km from Dubai to Jeddah`), border, storm trajectory, river basin, or aerial building footprint.
-- **Signature Look:** Cold desaturated silver-slate/navy terrain + glowing animated dashed crimson (`#E51A1A`) or electric cyan (`#38BDF8`) route lines + pulsing target rings + crisp monospace/condensed place labels.
-
-### Layer 7: Torn-Paper Archival Frames & Yellow Highlighted Proof Docs (`4–8%`)
-- **Use when:** Proving a shocking claim with Reuters articles, engineering journals, Wikipedia ranking tables, declassified reports, or historical dates.
-- **Signature Look:** Cream torn-paper framing taped at corners with translucent masking tape on dark charcoal, OR angled crisp white report card with an **animated safety-yellow (`#FFD400`) marker sweep** highlighting the exact money/casualty/engineering quote!
+1. **Unified 3D Hero Diorama (`Sculta + Three.js` Maquette — `12–25%`):**
+   - **Rule:** Build ONE charming, cohesive 3D diorama (`architectural_maquette` or `ocean_diorama` or `dark_lab`) with **soft PCF shadows + PMREM studio reflections** and reuse/evolve it throughout the episode to show physical mechanisms happening live (water rising, sand eroding, ramps stacking level-by-level, thermal expansion beakers, floating ice cubes).
+2. **Real Mercator Satellite Maps (`fetch_satellite_map.py` — `8–12%`):**
+   - Real high-res Esri World Imagery tiles (`dark_satellite` or `ocean_satellite`) — **NEVER flat hand-coded polygons!**
+   - Layer multi-pass glowing neon coastline/border traces (`#38BDF8` / `#FFFFFF`), crimson hatched danger zones, glowing curved routes, and live animated travel-time radial clocks.
+3. **Human Storytelling AI Cinema (`Google Flow Veo 3.1` — `15–25%`):**
+   - Prioritize **human drama & historical reenactments** alongside impossible architecture: engineers debating over blueprint tables, courtroom gavel rulings, 1960s newsroom headlines, archival expeditions, studio producers — makes faceless documentaries feel deeply human!
+4. **Viewfinder-Framed Real `1080p` B-Roll & Archival Footage (`30–40%`):**
+   - Whenever mixing varied newsreels, stock clips, or historical footage, apply `"frame": "viewfinder"` (blurred matching backdrop + inset `1680×945` frame + crisp white corner brackets + sleek frosted-glass caption pill) so every clip looks unified.
+   - **Visual Diversity Rule:** Never reuse the same B-roll video file within 25 seconds or more than 4 times total.
+5. **Sleek Dark-Glass Data & Concept Infographics (`10–15%`):**
+   - **Strictly BANNED:** PowerPoint bullet lists!
+   - **Use Instead:**
+     - `drawProjectionChart` (line + shaded uncertainty fan-cone)
+     - `drawIconMatrix` (`ONE BOX = ONE YEAR` visual frequency shift)
+     - `drawProcessFlow` (glowing dark-glass mechanism nodes + animated flow particles)
+     - `drawPillarCards` (3–4 vertical rounded photo cards)
+     - `drawChallengeGrid` (4 numbered dark-glass icon cards `01–04`)
+     - `drawSplitComparison` (50/50 split-screen real comparisons)
+     - `drawQuadCityGrid` (2×2 dimmed-to-illuminated global zoom-out grid)
+6. **Tactile Sketch-Paper Physics Diagrams (`3–6%`):**
+   - Clean off-white paper canvas (`drawSketchPaperSurface`) with fine graph texture & animated ink curves for tide cycles, cross-sections, and geological sediment buildup.
+7. **2.5D Animated `Nano Banana 3` Hero Cutaways (`5–10%`):**
+   - Photorealistic underwater cliffs, subterranean soil cross-sections, or anatomical interiors animated with smooth push-ins + subtle glass callouts (verified by `render_motion_clips.mjs` Asset Integrity Gate so zero blank frames ever slip through!).
+8. **Torn-Paper Proof Docs (`3–5%`):**
+   - Real primary-source headlines/reports taped over a blurred documentary backdrop with animated safety-yellow highlighter sweep (stamp strictly positioned in bottom-right clear margin).
 
 ---
 
-## 3. Script Craft Checklist (English Adaptation)
-- **Zero fluff, zero repetitive throat-clearing.** Every sentence must advance curiosity, scale, tension, or explanation.
-- **Dual Units Always:** State metric AND imperial seamlessly (`1,008 meters — over 3,300 feet`; `110 meters, or 360 feet deep`) so global US/UK/EU/Asia English audiences feel instantly grounded.
-- **Conversational Intrigue:** Use short, punchy twist sentences (*"On paper, it looked unstoppable. In reality, one hidden force almost killed it before floor sixty-four."*) and natural rhetorical pivots (*"So how do you pump wet concrete higher than the world's tallest cloud line before it turns to stone inside the pipe?"*).
-- **Word Calibration (`en-US-AndrewMultilingualNeural`, `+4%`, `-1Hz`):**
-  - `10 min` ≈ `1,500 words`
-  - **`15 min` ≈ `2,200 – 2,350 words`** (Target Sweet Spot!)
-  - `18 min` ≈ `2,700 words`
+## 3. Typography Hierarchy Inside the Video
+- **BANNED inside video body:** Giant blocky `Impact` all-caps banners and thick neon yellow rectangles.
+- **LOCKED inside video body:** Sleek modern geometric sans-serif (`Segoe UI Semibold / Inter / Bahnschrift`), crisp white `24–28px` title + muted cyan/slate `16–18px` subtitle inside a subtle frosted dark-glass pill (`rgba(13, 24, 34, 0.80)`) with a thin `4px` left accent bar — OR bare clean tracked uppercase stat pins (`6.8 KM²`, `559 CONCRETE PILLARS`, `13 STOREYS`) floating cleanly over maps and 3D models.
+
+---
+
+## 4. Script Craft Rules (`v2.0`)
+1. **The "But → Therefore" Domino Rule:** Every paragraph must logically trigger the next via friction, irony, or curiosity — never an encyclopedia list.
+2. **Hold Back the Name / Twist:** In the Cold Open, describe the impossible stakes for 20–25 seconds BEFORE naming the place/subject (`"This country is... [PAUSE:0.65] the Maldives."`).
+3. **Plant a Counter-Intuitive Paradox Early:** Ask one question in the Cold Open that contradicts common sense (*"If the sea is rising, why are some islands actually getting BIGGER?"*), then pay it off dramatically in Act 3/4!
+4. **Kitchen-Table Physics First:** Before using any technical term (`thermal expansion`, `freshwater lens`, `coral bleaching`, `turning radius`), visualize it with an everyday object (`cold vs warm glass`, `floating ice cube`, `one human arm's length`, `plate of tangled noodles`).
+5. **Never Give a Naive Ending — Show Honest Limits + Human Twist + Poetic Thesis:** Every engineering fix has a real trade-off; every engineering marvel has a human story (courtroom fight, underwater meeting, police standoff); end with a crisp global zoom-out and one unforgettable poetic final sentence.
+6. **Voice Cadence:** Calm, warm baritone (`en-US-AndrewMultilingualNeural`, `rate="+1%"`, `pitch="-1Hz"`), `~2,100–2,350` words for `14:30–16:00`, using `[PAUSE:0.65]`–`[PAUSE:0.95]` before major reveals so the felt-piano score breathes!

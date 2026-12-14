@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Sculta 3D Documentary Stage (1920x1080)</title>
+<title>Sculta v2.0 — Architectural Maquette & Animated Mechanism 3D Stage (1920x1080)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #071A14; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B141C; }
   #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
   #hud { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; }
 </style>
@@ -27,198 +27,473 @@ const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, al
 renderer.setSize(W, H, false);
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+// v2.0 GAME-CHANGER: Real Soft PCF Shadows + Local Clipping Planes!
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(36, W / H, 0.05, 500);
+const camera = new THREE.PerspectiveCamera(34, W / H, 0.05, 500);
 
-// Dramatic documentary 3-point cinema lighting
-const hemi = new THREE.HemisphereLight(0xdff5ff, 0x1a2824, 1.05);
+// Procedural Studio PMREM Environment Map (gives glass, metal, and water authentic Blender-grade reflections on CPU!)
+function buildStudioEnv() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x1b2630);
+  const panels = [
+    { pos: [0, 12, 0], rot: [Math.PI / 2, 0, 0], size: [18, 18], col: 0xfff8ee, int: 2.8 },
+    { pos: [14, 6, 10], rot: [0, -Math.PI / 3, 0], size: [10, 10], col: 0xffe4b8, int: 2.2 },
+    { pos: [-14, 5, -8], rot: [0, Math.PI / 2.2, 0], size: [12, 8], col: 0x74d4ff, int: 1.9 },
+    { pos: [0, -8, 0], rot: [-Math.PI / 2, 0, 0], size: [22, 22], col: 0x2a333c, int: 0.7 },
+  ];
+  for (const p of panels) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(p.size[0], p.size[1]),
+      new THREE.MeshBasicMaterial({ color: p.col, side: THREE.DoubleSide })
+    );
+    m.material.color.multiplyScalar(p.int);
+    m.position.set(...p.pos);
+    m.rotation.set(...p.rot);
+    envScene.add(m);
+  }
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment = buildStudioEnv();
+
+// Dynamic Cinema Lights
+const hemi = new THREE.HemisphereLight(0xeef6ff, 0x3b444c, 1.0);
 scene.add(hemi);
-const key = new THREE.DirectionalLight(0xfff1d6, 2.35);
-key.position.set(14, 22, 16);
-scene.add(key);
-const rim = new THREE.DirectionalLight(0x38bdf8, 1.45);
-rim.position.set(-18, 10, -14);
+
+const sun = new THREE.DirectionalLight(0xfff5e4, 2.2);
+sun.position.set(14, 24, 16);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 2;
+sun.shadow.camera.far = 70;
+const d = 14;
+sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+sun.shadow.bias = -0.0005;
+sun.shadow.radius = 3.2;
+scene.add(sun);
+
+const rim = new THREE.DirectionalLight(0x56c8ff, 1.1);
+rim.position.set(-16, 10, -14);
 scene.add(rim);
-const fill = new THREE.DirectionalLight(0xf5c542, 0.72);
-fill.position.set(-10, -4, 12);
+
+const fill = new THREE.DirectionalLight(0xffcf88, 0.55);
+fill.position.set(-10, 4, 14);
 scene.add(fill);
 
 let modelRoot = null;
-let gridHelper = null;
+let stageExtras = new THREE.Group();
+scene.add(stageExtras);
+let waterMesh = null;
+let waterBaseGeoPos = null;
+let clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 999);
+let namedParts = new Map();
 let activeShot = null;
+let isLightBg = false;
 
-function easeOut(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
-function lerp(a, b, t) { return a + (b - a) * t; }
+const easeOut = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+const easeInOut = (x) => { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const prog = (t, t0, dur) => Math.max(0, Math.min(1, (t - t0) / Math.max(0.001, dur)));
 
-function drawBackgroundStyle(bg) {
-  const map = {
-    emerald_grid: ['#0F382B', '#061510', 0x267a5c, 0x103528],
-    obsidian_blueprint: ['#152536', '#070B10', 0x38bdf8, 0x102030],
-    earth_strata: ['#281E17', '#0D0A08', 0xd49c54, 0x2a1f16],
-  };
-  const [c0, c1, g1, g2] = map[bg] || map.emerald_grid;
-  document.body.style.background = `radial-gradient(circle at 52% 46%, ${c0}, ${c1} 76%)`;
-  if (gridHelper) { scene.remove(gridHelper); gridHelper = null; }
-  gridHelper = new THREE.GridHelper(32, 32, g1, g2);
-  gridHelper.material.opacity = 0.28;
-  gridHelper.material.transparent = true;
-  scene.add(gridHelper);
+function clearGroup(g) {
+  while (g.children.length > 0) {
+    const ch = g.children[0];
+    g.remove(ch);
+  }
+}
+
+/**
+ * 4 Signature Studio Presets (stolen directly from Dec 2026 Maldives + Craziest Roads!):
+ *   - architectural_maquette : Warm daylight architectural studio with soft clay/sand ground & soft sun shadows
+ *   - ocean_diorama          : Bright horizon sky + animated translucent turquoise ocean + seabed
+ *   - dark_lab               : Deep slate-navy physics lab with glossy tabletop & dramatic rim lights
+ *   - obsidian_cad           : Sleek technical dark slate cutaway with subtle horizon grid
+ */
+function applyStudioPreset(preset, shot) {
+  clearGroup(stageExtras);
+  waterMesh = null;
+  waterBaseGeoPos = null;
+  scene.fog = null;
+  isLightBg = false;
+
+  if (preset === 'architectural_maquette') {
+    isLightBg = true;
+    document.body.style.background = 'linear-gradient(180deg, #b9c9d8 0%, #d4d2c7 58%, #bab4a6 100%)';
+    hemi.color.setHex(0xffffff); hemi.groundColor.setHex(0x8a8275); hemi.intensity = 1.15;
+    sun.color.setHex(0xfff6e5); sun.intensity = 2.15; sun.position.set(16, 26, 14);
+    rim.color.setHex(0x9ec8e8); rim.intensity = 0.65;
+    scene.fog = new THREE.FogExp2(0xc9c7be, 0.014);
+
+    // Warm matte architectural studio ground receiving soft shadows
+    const gnd = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 160),
+      new THREE.MeshStandardMaterial({ color: shot.ground_color ?? 0xb8b2a2, roughness: 0.92, metalness: 0.02 })
+    );
+    gnd.rotation.x = -Math.PI / 2;
+    gnd.position.y = -0.02;
+    gnd.receiveShadow = true;
+    stageExtras.add(gnd);
+
+    // Optional matte clay urban context blocks (like Nanpu Bridge / Spaghetti Junction Ref 2!)
+    if (shot.city_blocks) {
+      const cfg = shot.city_blocks;
+      const mat = new THREE.MeshStandardMaterial({ color: 0xc8c0b0, roughness: 0.88, metalness: 0.03 });
+      const count = cfg.count || 70;
+      const rMin = cfg.r_min ?? 4.8, rMax = cfg.r_max ?? 14.5;
+      for (let i = 0; i < count; i++) {
+        const s1 = Math.sin(i * 127.1 + 19.3) * 43758.5453;
+        const s2 = Math.sin(i * 269.5 + 47.1) * 43758.5453;
+        const s3 = Math.sin(i * 419.2 + 83.7) * 43758.5453;
+        const f1 = s1 - Math.floor(s1), f2 = s2 - Math.floor(s2), f3 = s3 - Math.floor(s3);
+        const ang = f1 * Math.PI * 2;
+        const rad = lerp(rMin, rMax, Math.sqrt(f2));
+        const bw = 0.45 + f3 * 0.85, bd = 0.45 + ((f1 * 7) % 1) * 0.85, bh = 0.4 + Math.pow(f3, 2.2) * 2.4;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat);
+        b.position.set(Math.cos(ang) * rad, bh / 2 - 0.02, Math.sin(ang) * rad);
+        b.rotation.y = (f2 * 0.6);
+        b.castShadow = true; b.receiveShadow = true;
+        stageExtras.add(b);
+      }
+    }
+  } else if (preset === 'ocean_diorama') {
+    isLightBg = true;
+    document.body.style.background = 'linear-gradient(180deg, #9dd3ea 0%, #c8e7f2 46%, #459aa8 58%, #1d5d6e 100%)';
+    hemi.color.setHex(0xe8f9ff); hemi.groundColor.setHex(0x2d6e78); hemi.intensity = 1.2;
+    sun.color.setHex(0xfff7e6); sun.intensity = 2.3; sun.position.set(14, 24, 16);
+    rim.color.setHex(0x66ddff); rim.intensity = 0.7;
+
+    // Seabed floor
+    const bed = new THREE.Mesh(
+      new THREE.PlaneGeometry(160, 160),
+      new THREE.MeshStandardMaterial({ color: 0x3b7a85, roughness: 0.95 })
+    );
+    bed.rotation.x = -Math.PI / 2;
+    bed.position.y = shot.seabed_y ?? -1.6;
+    bed.receiveShadow = true;
+    stageExtras.add(bed);
+  } else if (preset === 'dark_lab') {
+    document.body.style.background = 'radial-gradient(circle at 50% 42%, #183044, #071018 76%)';
+    hemi.color.setHex(0xcbe8ff); hemi.groundColor.setHex(0x0b1620); hemi.intensity = 0.9;
+    sun.color.setHex(0xfff2dc); sun.intensity = 2.0; sun.position.set(12, 22, 16);
+    rim.color.setHex(0x38bdf8); rim.intensity = 1.65;
+
+    const table = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.MeshStandardMaterial({ color: 0x0d1b28, roughness: 0.34, metalness: 0.28 })
+    );
+    table.rotation.x = -Math.PI / 2;
+    table.position.y = -0.02;
+    table.receiveShadow = true;
+    stageExtras.add(table);
+  } else {
+    // obsidian_cad (Upgraded sleek dark technical stage with real shadows + subtle grid!)
+    const isEmer = preset === 'emerald_grid';
+    document.body.style.background = isEmer
+      ? 'radial-gradient(circle at 52% 46%, #0F3428, #05110D 78%)'
+      : 'radial-gradient(circle at 52% 46%, #132334, #060B10 78%)';
+    hemi.color.setHex(0xdff5ff); hemi.groundColor.setHex(0x111c24); hemi.intensity = 0.95;
+    sun.color.setHex(0xfff1d6); sun.intensity = 2.25; sun.position.set(14, 22, 16);
+    rim.color.setHex(0x38bdf8); rim.intensity = 1.5;
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.MeshStandardMaterial({ color: isEmer ? 0x071712 : 0x09131c, roughness: 0.65, metalness: 0.15 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.03;
+    floor.receiveShadow = true;
+    stageExtras.add(floor);
+
+    const grid = new THREE.GridHelper(36, 36, isEmer ? 0x267a5c : 0x38bdf8, isEmer ? 0x0d2b20 : 0x102233);
+    grid.material.opacity = 0.22; grid.material.transparent = true;
+    grid.position.y = -0.01;
+    stageExtras.add(grid);
+  }
+
+  // Optional Animated Translucent Water Surface (Ref 1 Maldives Rising Sea / Subsea Tunnel!)
+  if (shot.water) {
+    const wcfg = shot.water;
+    const geo = new THREE.PlaneGeometry(wcfg.size || 60, wcfg.size || 60, 48, 48);
+    geo.rotateX(-Math.PI / 2);
+    waterBaseGeoPos = new Float32Array(geo.attributes.position.array);
+    const wMat = new THREE.MeshPhysicalMaterial({
+      color: wcfg.color ?? 0x36c2ce,
+      roughness: 0.14,
+      metalness: 0.05,
+      transmission: 0.45,
+      transparent: true,
+      opacity: wcfg.opacity ?? 0.72,
+      ior: 1.33,
+      side: THREE.DoubleSide,
+    });
+    waterMesh = new THREE.Mesh(geo, wMat);
+    waterMesh.position.y = wcfg.y0 ?? 0.5;
+    waterMesh.receiveShadow = true;
+    stageExtras.add(waterMesh);
+  }
 }
 
 window.loadShot = async function(shot) {
   activeShot = shot;
-  drawBackgroundStyle(shot.bg || 'emerald_grid');
+  applyStudioPreset(shot.bg || 'architectural_maquette', shot);
   if (modelRoot) { scene.remove(modelRoot); modelRoot = null; }
-
-  const loader = new GLTFLoader();
-  const gltf = await new Promise((res, rej) => loader.load(shot.glb_url, res, undefined, rej));
-  modelRoot = gltf.scene;
-
-  // Normalize bounding box to clean centered unit scale (~8 units tall/wide)
-  const box = new THREE.Box3().setFromObject(modelRoot);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
-  const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-  const scale = (shot.scale || 7.2) / maxDim;
-  modelRoot.scale.setScalar(scale);
-  modelRoot.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-
-  // Add subtle edge wireframe highlights for ultra-crisp ZemTV/Fern technical CAD look
-  if (shot.edge_lines !== false) {
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: shot.edge_opacity ?? 0.22 });
-    modelRoot.traverse((obj) => {
-      if (obj.isMesh && obj.geometry) {
-        const edges = new THREE.EdgesGeometry(obj.geometry, 28);
-        const segs = new THREE.LineSegments(edges, lineMat);
-        obj.add(segs);
-      }
-    });
-  }
+  namedParts.clear();
 
   const wrapper = new THREE.Group();
-  wrapper.add(modelRoot);
+  if (shot.glb_url) {
+    const loader = new GLTFLoader();
+    const gltf = await new Promise((res, rej) => loader.load(shot.glb_url, res, undefined, rej));
+    const loaded = gltf.scene;
+
+    const box = new THREE.Box3().setFromObject(loaded);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+    const scale = (shot.scale || 7.2) / maxDim;
+    loaded.scale.setScalar(scale);
+    loaded.position.set(-center.x * scale, -box.min.y * scale + (shot.y_offset || 0), -center.z * scale);
+
+    loaded.traverse((obj) => {
+      if (obj.isMesh && obj.geometry) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        if (obj.material) {
+          obj.material = obj.material.clone();
+          obj.material.envMapIntensity = shot.env_intensity ?? 1.05;
+          if (shot.clip_reveal) {
+            obj.material.clippingPlanes = [clipPlane];
+            obj.material.clipShadows = true;
+          }
+        }
+        // Subtle crisp architectural edge line (off by default on maquette, optional on CAD)
+        const wantEdge = shot.edge_lines === true || (shot.edge_lines !== false && (shot.bg === 'obsidian_cad' || shot.bg === 'emerald_grid'));
+        if (wantEdge) {
+          const lineMat = new THREE.LineBasicMaterial({
+            color: shot.edge_color ?? 0x9fe8ff,
+            transparent: true,
+            opacity: shot.edge_opacity ?? 0.16,
+          });
+          obj.add(new THREE.LineSegments(new THREE.EdgesGeometry(obj.geometry, 32), lineMat));
+        }
+        if (obj.name) {
+          obj.userData.basePos = obj.position.clone();
+          obj.userData.baseScale = obj.scale.clone();
+          obj.userData.baseRot = obj.rotation.clone();
+          namedParts.set(obj.name, obj);
+        }
+      }
+    });
+    wrapper.add(loaded);
+  }
+
   modelRoot = wrapper;
   scene.add(modelRoot);
-  if (gridHelper) gridHelper.position.y = -0.02;
   window.renderAt(0);
   return true;
 };
 
+function applyMechanismAnimations(t) {
+  const dur = Math.max(0.1, activeShot.dur || 6.0);
+
+  // 1. Live water-level animation + subtle organic surface ripples
+  if (waterMesh && activeShot.water) {
+    const w = activeShot.water;
+    const wp = easeInOut(prog(t, w.t0 ?? 0.4, w.dur ?? (dur * 0.72)));
+    waterMesh.position.y = lerp(w.y0 ?? 0.4, w.y1 ?? 1.3, wp);
+    if (waterBaseGeoPos) {
+      const arr = waterMesh.geometry.attributes.position.array;
+      const amp = w.wave_amp ?? 0.045;
+      for (let i = 0; i < arr.length; i += 3) {
+        const bx = waterBaseGeoPos[i], bz = waterBaseGeoPos[i + 2];
+        arr[i + 1] = Math.sin(bx * 0.55 + t * 2.2) * amp + Math.cos(bz * 0.42 - t * 1.7) * amp * 0.7;
+      }
+      waterMesh.geometry.attributes.position.needsUpdate = true;
+      waterMesh.geometry.computeVertexNormals();
+    }
+  }
+
+  // 2. Live animated cutaway clip plane
+  if (activeShot.clip_reveal) {
+    const cr = activeShot.clip_reveal;
+    const cp = easeInOut(prog(t, cr.t0 ?? 0.3, cr.dur ?? (dur * 0.65)));
+    const axis = cr.axis || 'y';
+    clipPlane.normal.set(axis === 'x' ? -1 : 0, axis === 'y' ? -1 : 0, axis === 'z' ? -1 : 0);
+    clipPlane.constant = lerp(cr.from ?? 0.0, cr.to ?? 8.5, cp);
+  }
+
+  // 3. Per-part mechanism animations (layer-by-layer build-up, translation, rotation, danger pulse!)
+  for (const anim of (activeShot.animations || [])) {
+    for (const [name, obj] of namedParts.entries()) {
+      const match = anim.part === '*' || name === anim.part || name.toLowerCase().includes(String(anim.part).toLowerCase());
+      if (!match) continue;
+      const p = easeOut(prog(t, anim.t0 ?? 0, anim.dur ?? 1.2));
+      const bp = obj.userData.basePos, bs = obj.userData.baseScale, br = obj.userData.baseRot;
+      if (anim.type === 'layer_build') {
+        obj.visible = p > 0.005;
+        const axis = anim.axis || 'y';
+        const s = Math.max(0.001, p);
+        if (axis === 'scale') obj.scale.set(bs.x * s, bs.y * s, bs.z * s);
+        else if (axis === 'y') obj.scale.set(bs.x, bs.y * s, bs.z);
+        else if (axis === 'slide_up') {
+          obj.scale.copy(bs);
+          obj.position.set(bp.x, bp.y - (1 - p) * (anim.dist ?? 2.5), bp.z);
+        }
+      } else if (anim.type === 'move') {
+        const d = anim.delta || [0, 1, 0];
+        obj.position.set(bp.x + d[0] * p, bp.y + d[1] * p, bp.z + d[2] * p);
+      } else if (anim.type === 'rotate') {
+        const d = anim.delta_deg || [0, 360, 0];
+        const f = prog(t, anim.t0 ?? 0, anim.dur ?? dur);
+        obj.rotation.set(
+          br.x + (d[0] * f * Math.PI) / 180,
+          br.y + (d[1] * f * Math.PI) / 180,
+          br.z + (d[2] * f * Math.PI) / 180
+        );
+      } else if (anim.type === 'pulse_emissive' && obj.material && obj.material.emissive) {
+        const pulse = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 5.0));
+        obj.material.emissive.setHex(anim.color ?? 0xff3b30);
+        obj.material.emissiveIntensity = pulse * (anim.strength ?? 1.6) * p;
+      }
+    }
+  }
+}
+
 function drawHud(t) {
   hud.clearRect(0, 0, W, H);
   if (!activeShot) return;
-  const dur = activeShot.dur || 6.0;
-  const p = easeOut(Math.min(1, t / 0.65));
 
-  // Soft cinematic edge vignette on HUD
-  const vig = hud.createRadialGradient(W / 2, H / 2, H * 0.36, W / 2, H / 2, W * 0.72);
+  // Soft studio vignette
+  const vig = hud.createRadialGradient(W / 2, H / 2, H * 0.38, W / 2, H / 2, W * 0.74);
   vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(0,0,0,0.48)');
+  vig.addColorStop(1, isLightBg ? 'rgba(10,18,26,0.22)' : 'rgba(0,0,0,0.44)');
   hud.fillStyle = vig;
   hud.fillRect(0, 0, W, H);
 
-  // Top-left technical header
-  hud.save();
-  hud.globalAlpha = p;
-  let y = 76 + (1 - p) * 16;
-  if (activeShot.badge) {
-    hud.font = '800 18px "Segoe UI", Arial, sans-serif';
-    const bw = hud.measureText(activeShot.badge.toUpperCase()).width + 26;
-    hud.fillStyle = '#FFD400';
-    hud.fillRect(80, y - 24, bw, 32);
-    hud.fillStyle = '#08110E';
-    hud.fillText(activeShot.badge.toUpperCase(), 93, y - 2);
-    y += 50;
-  }
+  // Sleek Dec-2026 Frosted Dark-Glass Top-Left Pill (replaces loud Impact headers!)
+  const p = easeOut(Math.min(1, t / 0.55));
   if (activeShot.title) {
-    hud.font = '900 50px "Impact", "Arial Black", sans-serif';
-    hud.fillStyle = '#FFFFFF';
-    hud.shadowColor = 'rgba(0,0,0,0.75)';
-    hud.shadowBlur = 16;
-    hud.fillText(activeShot.title.toUpperCase(), 80, y);
-    hud.shadowBlur = 0;
-    y += 34;
-  }
-  if (activeShot.subtitle) {
-    hud.font = '600 22px "Segoe UI", Arial, sans-serif';
-    hud.fillStyle = '#B8CAD6';
-    hud.fillText(activeShot.subtitle, 80, y);
-  }
-  hud.restore();
+    hud.save();
+    hud.globalAlpha = p;
+    const title = activeShot.title;
+    const sub = activeShot.subtitle || '';
+    hud.font = '700 28px "Segoe UI", Arial, sans-serif';
+    const w1 = hud.measureText(title).width;
+    hud.font = '500 18px "Segoe UI", Arial, sans-serif';
+    const w2 = sub ? hud.measureText(sub).width : 0;
+    const bw = Math.max(w1, w2) + 46;
+    const bh = sub ? 76 : 52;
+    const bx = 68, by = 54 + (1 - p) * 12;
 
-  // Animated timed 2D callout cards + pointer pins
+    hud.shadowColor = 'rgba(0,0,0,0.38)'; hud.shadowBlur = 18; hud.shadowOffsetY = 6;
+    hud.fillStyle = 'rgba(13, 24, 34, 0.80)';
+    hud.beginPath(); hud.roundRect(bx, by, bw, bh, 8); hud.fill();
+    hud.shadowBlur = 0;
+    hud.fillStyle = activeShot.accent || '#38BDF8';
+    hud.beginPath(); hud.roundRect(bx, by + 6, 4, bh - 12, 2); hud.fill();
+
+    hud.font = '700 26px "Segoe UI", Arial, sans-serif';
+    hud.fillStyle = '#FFFFFF';
+    hud.fillText(title, bx + 20, by + (sub ? 34 : 34));
+    if (sub) {
+      hud.font = '500 17px "Segoe UI", Arial, sans-serif';
+      hud.fillStyle = '#B8CAD6';
+      hud.fillText(sub, bx + 20, by + 60);
+    }
+    hud.restore();
+  }
+
+  // Animated Callouts — supports BOTH 2D screen (x, y) AND 3D World-Space projection (world: [wx, wy, wz])!
   for (const c of (activeShot.callouts || [])) {
-    const cp = easeOut((t - (c.t || 0.5)) / 0.55);
+    const cp = easeOut((t - (c.t || 0.5)) / 0.5);
     if (cp <= 0.01) continue;
-    const x = c.x * W;
-    const y0 = c.y * H;
-    const col = c.color || '#FFD400';
+    let px = typeof c.px === 'number' ? c.px * W : null;
+    let py = typeof c.py === 'number' ? c.py * H : null;
+    if (Array.isArray(c.world) && c.world.length === 3) {
+      const v = new THREE.Vector3(c.world[0], c.world[1], c.world[2]).project(camera);
+      px = (v.x * 0.5 + 0.5) * W;
+      py = (-v.y * 0.5 + 0.5) * H;
+    }
+    const x = typeof c.x === 'number' ? c.x * W : (px !== null ? px + (c.ox ?? 120) : W * 0.65);
+    const y0 = typeof c.y === 'number' ? c.y * H : (py !== null ? py + (c.oy ?? -70) : H * 0.35);
+    const col = c.color || '#38BDF8';
+
     hud.save();
     hud.globalAlpha = cp;
-    // Pin dot + leader line
-    if (typeof c.px === 'number' && typeof c.py === 'number') {
-      const px = c.px * W, py = c.py * H;
+    if (px !== null && py !== null) {
       hud.strokeStyle = col;
-      hud.lineWidth = 3;
+      hud.lineWidth = 2.4;
       hud.beginPath();
       hud.moveTo(px, py);
       hud.lineTo(lerp(px, x, cp), lerp(py, y0, cp));
       hud.stroke();
       hud.fillStyle = col;
-      hud.beginPath(); hud.arc(px, py, 6, 0, Math.PI * 2); hud.fill();
+      hud.beginPath(); hud.arc(px, py, 5.5, 0, Math.PI * 2); hud.fill();
       hud.strokeStyle = '#FFFFFF'; hud.lineWidth = 2; hud.stroke();
     }
-    hud.font = '900 32px "Impact", "Arial Black", sans-serif';
-    const w1 = hud.measureText(c.label).width;
-    hud.font = '700 18px "Consolas", monospace';
-    const w2 = c.sub ? hud.measureText(c.sub).width : 0;
-    const bw = Math.max(w1, w2) + 34;
-    const bh = c.sub ? 78 : 52;
-    const bx = x;
-    const by = y0 - bh / 2;
-    hud.fillStyle = 'rgba(7, 18, 15, 0.86)';
-    hud.fillRect(bx, by, bw, bh);
-    hud.fillStyle = col;
-    hud.fillRect(bx, by, 6, bh);
-    hud.strokeStyle = 'rgba(255,255,255,0.18)';
-    hud.lineWidth = 1.5;
-    hud.strokeRect(bx, by, bw, bh);
 
-    hud.font = '900 32px "Impact", "Arial Black", sans-serif';
-    hud.fillStyle = '#FFFFFF';
-    hud.fillText(c.label, bx + 18, by + 37);
-    if (c.sub) {
-      hud.font = '700 17px "Consolas", monospace';
+    if (c.minimal) {
+      // Ref 2 ultra-clean bare floating architectural stat (e.g. "559 CONCRETE PILLARS", "13 STOREYS")
+      hud.font = '800 24px "Segoe UI", Arial, sans-serif';
+      hud.fillStyle = '#FFFFFF';
+      hud.shadowColor = 'rgba(0,0,0,0.75)'; hud.shadowBlur = 10;
+      hud.fillText(c.label.toUpperCase(), x, y0);
+      if (c.sub) {
+        hud.font = '600 16px "Segoe UI", Arial, sans-serif';
+        hud.fillStyle = col;
+        hud.fillText(c.sub, x, y0 + 22);
+      }
+    } else {
+      hud.font = '700 24px "Segoe UI", Arial, sans-serif';
+      const w1 = hud.measureText(c.label).width;
+      hud.font = '500 16px "Segoe UI", Arial, sans-serif';
+      const w2 = c.sub ? hud.measureText(c.sub).width : 0;
+      const bw = Math.max(w1, w2) + 34;
+      const bh = c.sub ? 66 : 44;
+      const bx = x, by = y0 - bh / 2;
+
+      hud.shadowColor = 'rgba(0,0,0,0.45)'; hud.shadowBlur = 14; hud.shadowOffsetY = 4;
+      hud.fillStyle = 'rgba(11, 22, 32, 0.84)';
+      hud.beginPath(); hud.roundRect(bx, by, bw, bh, 7); hud.fill();
+      hud.shadowBlur = 0;
       hud.fillStyle = col;
-      hud.fillText(c.sub, bx + 18, by + 63);
+      hud.beginPath(); hud.roundRect(bx, by + 5, 4, bh - 10, 2); hud.fill();
+
+      hud.font = '700 23px "Segoe UI", Arial, sans-serif';
+      hud.fillStyle = '#FFFFFF';
+      hud.fillText(c.label, bx + 16, by + (c.sub ? 30 : 29));
+      if (c.sub) {
+        hud.font = '500 15px "Segoe UI", Arial, sans-serif';
+        hud.fillStyle = '#B4C7D6';
+        hud.fillText(c.sub, bx + 16, by + 52);
+      }
     }
     hud.restore();
   }
-
-  // Bottom-right subtle CAD telemetry stamp
-  hud.save();
-  hud.font = '600 16px "Consolas", monospace';
-  hud.fillStyle = 'rgba(190,220,210,0.45)';
-  hud.textAlign = 'right';
-  hud.fillText(`3D STRUCTURAL SIMULATION  •  T+${t.toFixed(1)}S`, W - 64, H - 36);
-  hud.restore();
 }
 
 window.renderAt = function(t) {
   if (!activeShot) return;
   const dur = Math.max(0.1, activeShot.dur || 6.0);
   const f = Math.max(0, Math.min(1, t / dur));
-  const sf = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+  const sf = easeInOut(f);
 
   const c0 = activeShot.cam_start || [13, 32, 22];
   const c1 = activeShot.cam_end || [11.5, 68, 16];
   const rad = lerp(c0[0], c1[0], sf);
   const az = (lerp(c0[1], c1[1], sf) * Math.PI) / 180;
   const el = (lerp(c0[2], c1[2], sf) * Math.PI) / 180;
-  const tgt = activeShot.target || [0, 3.2, 0];
+  const t0 = activeShot.target_start || activeShot.target || [0, 2.2, 0];
+  const t1 = activeShot.target_end || activeShot.target || t0;
+  const tgt = [lerp(t0[0], t1[0], sf), lerp(t0[1], t1[1], sf), lerp(t0[2], t1[2], sf)];
 
   camera.position.set(
     tgt[0] + rad * Math.cos(el) * Math.sin(az),
@@ -231,6 +506,7 @@ window.renderAt = function(t) {
     modelRoot.rotation.y = ((activeShot.turntable_deg * f) * Math.PI) / 180;
   }
 
+  applyMechanismAnimations(t);
   renderer.render(scene, camera);
   drawHud(t);
 };

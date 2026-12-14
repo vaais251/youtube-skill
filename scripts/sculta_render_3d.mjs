@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * zem-english-doc — Sculta v0.4.7 + Three.js Headless 1080p30 3D Documentary Renderer.
+ * zem-english-doc v2.0 — Sculta v0.4.7 + Three.js Architectural Maquette 3D Renderer (1080p24/30).
  *
  * 1. Compiles every .sculta model in <project>/sculta_shots.json via native sculta.exe
- *    (--strict --scene) into watertight .glb + studio quad .png + vector blueprint .svg!
- * 2. Launches local HTTP server + headless Chrome DevTools Protocol (zero npm deps!)
- *    running resources/sculta_stage.html with offline Three.js + GLTFLoader.
- * 3. --preview saves 1 mid-point 1920x1080 PNG per 3D shot in <project>/sculta_previews/.
- *    Full mode pipes deterministic 30fps JPEG frames straight to FFmpeg -> <project>/sculta_clips/<id>.mp4.
+ *    (--strict --scene) into watertight multi-part .glb + studio quad .png + vector blueprint .svg!
+ * 2. Drives upgraded resources/sculta_stage.html (real PCF soft shadows, procedural PMREM studio
+ *    reflections, 4 studio presets, rising animated water, per-part layer_build / cutaway animations,
+ *    and 3D-world-projected frosted-glass callouts).
+ * 3. Default cinema framerate: 24 fps (configurable via --fps 24 | 30).
  *
  * Usage:
- *   node sculta_render_3d.mjs --project "<project_dir>" [--preview] [--only "<id>"]
+ *   node sculta_render_3d.mjs --project "<project_dir>" [--preview] [--only "<id>"] [--fps 24]
  */
 import http from 'http';
 import fs from 'fs';
@@ -69,6 +69,7 @@ async function main() {
   const proj = path.resolve(getArg('--project') || '.');
   const preview = process.argv.includes('--preview');
   const onlyId = getArg('--only');
+  const fps = Number(getArg('--fps') || 24);
   const shotsPath = path.join(proj, 'sculta_shots.json');
   if (!fs.existsSync(shotsPath)) throw new Error(`Missing ${shotsPath}`);
 
@@ -83,9 +84,9 @@ async function main() {
   fs.mkdirSync(prevDir, { recursive: true });
   fs.mkdirSync(clipsDir, { recursive: true });
 
-  // 1. Compile all referenced .sculta models via native sculta.exe (--strict --scene)
   const compiledGlbs = new Map();
   for (const s of shots) {
+    if (!s.sculta_file) continue;
     const srcAbs = path.resolve(proj, s.sculta_file);
     if (compiledGlbs.has(srcAbs)) continue;
     const stem = path.basename(srcAbs, path.extname(srcAbs));
@@ -100,7 +101,6 @@ async function main() {
     compiledGlbs.set(srcAbs, `/build/${stem}.glb`);
   }
 
-  // 2. Local HTTP server exposing sculta_stage.html, offline Three.js vendor, and compiled GLBs
   const server = http.createServer((req, res) => {
     const clean = (req.url || '/').split('?')[0];
     let fp = null;
@@ -167,20 +167,19 @@ async function main() {
     }
 
     const ffmpegExe = preview ? null : findFfmpeg();
-    const fps = 30;
 
     for (const s of shots) {
-      const srcAbs = path.resolve(proj, s.sculta_file);
-      const payload = { ...s, glb_url: compiledGlbs.get(srcAbs) };
+      const srcAbs = s.sculta_file ? path.resolve(proj, s.sculta_file) : null;
+      const payload = { ...s, glb_url: srcAbs ? compiledGlbs.get(srcAbs) : null };
       await evalJS(`window.loadShot(${JSON.stringify(payload)})`);
 
       if (preview) {
-        const midT = Number((s.dur || 6.0) * 0.65);
+        const midT = typeof s.preview_t === 'number' ? s.preview_t : Number((s.dur || 6.0) * 0.72);
         await evalJS(`window.renderAt(${midT})`);
         const shot = await send('Page.captureScreenshot', { format: 'png' });
         const outPng = path.join(prevDir, `${s.id}.png`);
         fs.writeFileSync(outPng, Buffer.from(shot.data, 'base64'));
-        console.log(`[PREVIEW] ${s.id} -> ${outPng}`);
+        console.log(`[PREVIEW] ${s.id} @ ${midT}s -> ${outPng}`);
         continue;
       }
 

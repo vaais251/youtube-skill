@@ -2,56 +2,121 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Zem-English High-CTR Thumbnail Template (1280x720)</title>
+<title>Zem-English v2.0 High-CTR Thumbnail Template (1280x720)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; position: relative; font-family: 'Impact', 'Arial Black', sans-serif; }
-  #bg { position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; filter: contrast(1.08) saturate(1.12); }
+  #bg { position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; filter: contrast(1.10) saturate(1.14); }
   #scrim {
     position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(4,8,10,0.88) 0%, rgba(4,8,10,0.68) 34%, rgba(4,8,10,0.16) 58%, rgba(4,8,10,0.04) 100%),
-                radial-gradient(ellipse at 65% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.52) 100%);
+    background: linear-gradient(90deg, rgba(4,8,12,0.88) 0%, rgba(4,8,12,0.68) 36%, rgba(4,8,12,0.14) 58%, rgba(4,8,12,0.04) 100%),
+                radial-gradient(ellipse at 65% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.48) 100%);
+  }
+  #horizon-flare {
+    display: none; position: absolute; left: 50%; top: 340px; transform: translateX(-50%);
+    width: 720px; height: 110px; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(255,228,130,0.88) 0%, rgba(255,180,40,0.36) 35%, rgba(255,160,0,0) 72%);
+    mix-blend-mode: screen;
   }
   #stack {
     position: absolute; left: 48px; top: 50%; transform: translateY(-50%);
-    width: 560px; display: flex; flex-direction: column; gap: 10px; z-index: 5;
+    width: 600px; display: flex; flex-direction: column; gap: 10px; z-index: 5;
   }
   .badge {
     display: inline-block; align-self: flex-start;
-    padding: 8px 20px; font-size: 46px; line-height: 1; letter-spacing: 1px;
+    padding: 8px 22px; font-size: 46px; line-height: 1; letter-spacing: 1px;
     text-transform: uppercase; border-radius: 6px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.65);
   }
   .badge.red { background: #E51A1A; color: #FFFFFF; }
   .badge.yellow { background: #FFD400; color: #0A0C0E; }
+
   .line {
-    font-size: 112px; line-height: 0.94; letter-spacing: 1px; text-transform: uppercase;
-    -webkit-text-stroke: 4px #000; paint-order: stroke fill;
-    text-shadow: 0 10px 26px rgba(0,0,0,0.92), 0 4px 0 #000;
+    font-size: 114px; line-height: 0.93; letter-spacing: 1.5px; text-transform: uppercase;
+    -webkit-text-stroke: 3.5px #000; paint-order: stroke fill;
+    text-shadow: 0 12px 26px rgba(0,0,0,0.92), 0 4px 0 rgba(0,0,0,0.95);
   }
-  .line.white { color: #FFFFFF; }
-  .line.yellow { color: #FFD400; }
+  .line.white {
+    color: #FFFFFF;
+    -webkit-text-stroke: 2.5px rgba(0,0,0,0.85); paint-order: stroke fill;
+    text-shadow: 0 10px 28px rgba(0,0,0,0.92), 0 4px 0 rgba(0,0,0,0.95);
+  }
+  .line.yellow {
+    color: #FFD400;
+    -webkit-text-stroke: 2.5px rgba(0,0,0,0.88); paint-order: stroke fill;
+    text-shadow: 0 0 28px rgba(255,190,0,0.48), 0 10px 24px rgba(0,0,0,0.95), 0 4px 0 rgba(0,0,0,0.95);
+  }
   .line.red { color: #FF2B2B; }
-  #arrow-svg { position: absolute; inset: 0; width: 1280px; height: 720px; z-index: 6; pointer-events: none; }
+
+  /* Ref 1 Maldives Dec-2026 Tilted Highlighter Ribbon (953K views/24h!) */
+  .ribbon-yellow {
+    display: inline-block; align-self: center;
+    background: linear-gradient(180deg, #FFE033 0%, #F5BD00 100%);
+    color: #090C10 !important;
+    -webkit-text-fill-color: #090C10 !important;
+    -webkit-text-stroke: 0px transparent !important;
+    font-style: italic;
+    padding: 10px 44px 12px 38px;
+    transform: rotate(-1.6deg) skewX(-6deg);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+    filter: none !important;
+    text-shadow: none !important;
+  }
+  .ribbon-red {
+    display: inline-block; align-self: center;
+    background: linear-gradient(180deg, #F02828 0%, #B80F0F 100%);
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    -webkit-text-stroke: 0px transparent !important;
+    font-style: italic;
+    padding: 10px 44px 12px 38px;
+    transform: rotate(-1.6deg) skewX(-6deg);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+    filter: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45) !important;
+  }
+
+  /* Subtle organic cinema film grain overlay for Ref 2 grunge_left polish */
+  #grain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 8; opacity: 0.06;
+    background-image: radial-gradient(rgba(255,255,255,0.6) 1px, transparent 0);
+    background-size: 3px 3px;
+  }
+  #arrow-svg { position: absolute; inset: 0; width: 1280px; height: 720px; z-index: 7; pointer-events: none; }
 </style>
 </head>
 <body>
   <img id="bg" src="" alt="" />
   <div id="scrim"></div>
+  <div id="horizon-flare"></div>
   <div id="stack"></div>
   <svg id="arrow-svg" viewBox="0 0 1280 720"></svg>
+  <div id="grain"></div>
 <script>
   const p = new URLSearchParams(location.search);
   const bg = p.get('bg');
   if (bg) document.getElementById('bg').src = bg;
 
+  // 3 Proven v2.0 Layouts:
+  //   "left"        -> Classic left-third stack + optional curved arrow
+  //   "banner_top"  -> Ref 1 Maldives (953K/24h): Huge glossy white top title + tilted yellow ribbon + horizon flare
+  //   "grunge_left" -> Ref 2 Craziest Roads (1.03M): Huge weathered 3-line left stack + optical paradox visual (no arrow)
   const align = p.get('align') || 'left';
   const stack = document.getElementById('stack');
-  if (align === 'top') {
-    stack.style.left = '0'; stack.style.width = '1280px'; stack.style.top = '34px';
+  if (align === 'top' || align === 'banner_top') {
+    stack.style.left = '0'; stack.style.width = '1280px'; stack.style.top = '26px';
     stack.style.transform = 'none'; stack.style.alignItems = 'center'; stack.style.textAlign = 'center';
+    stack.style.gap = '6px';
     document.getElementById('scrim').style.background =
-      'linear-gradient(180deg, rgba(4,8,10,0.88) 0%, rgba(4,8,10,0.52) 34%, rgba(4,8,10,0.06) 62%, rgba(4,8,10,0.28) 100%)';
+      'linear-gradient(180deg, rgba(4,10,18,0.82) 0%, rgba(4,10,18,0.48) 38%, rgba(4,10,18,0.06) 66%, rgba(4,10,18,0.34) 100%)';
+    if (align === 'banner_top') {
+      document.getElementById('horizon-flare').style.display = 'block';
+    }
+  } else if (align === 'grunge_left') {
+    stack.style.left = '54px'; stack.style.width = '640px'; stack.style.gap = '4px';
+    document.getElementById('scrim').style.background =
+      'linear-gradient(90deg, rgba(2,6,12,0.92) 0%, rgba(2,6,12,0.74) 40%, rgba(2,6,12,0.10) 62%, rgba(2,6,12,0.0) 100%)';
+    document.getElementById('grain').style.opacity = '0.10';
   }
 
   const badgeText = p.get('badge') || '';
@@ -60,26 +125,32 @@
     const b = document.createElement('div');
     b.className = `badge ${badgeStyle}`;
     b.textContent = badgeText;
-    if (align === 'top') b.style.alignSelf = 'center';
+    if (align === 'top' || align === 'banner_top') b.style.alignSelf = 'center';
     stack.appendChild(b);
   }
 
   const lines = JSON.parse(p.get('lines') || '[]');
-  const baseSize = Number(p.get('size') || 112);
+  const baseSize = Number(p.get('size') || (align === 'banner_top' ? 166 : (align === 'grunge_left' ? 128 : 114)));
   for (const ln of lines) {
     const d = document.createElement('div');
-    d.className = `line ${ln.color || 'white'}`;
-    d.style.fontSize = `${ln.size || baseSize}px`;
-    if (ln.box) {
-      d.style.background = ln.box === 'red' ? '#E51A1A' : '#FFD400';
-      d.style.color = ln.box === 'red' ? '#FFFFFF' : '#0A0C0E';
-      d.style.webkitTextStroke = '0px transparent';
-      d.style.textShadow = 'none';
-      d.style.padding = '8px 20px';
-      d.style.display = 'inline-block';
-      d.style.alignSelf = align === 'top' ? 'center' : 'flex-start';
-      d.style.borderRadius = '6px';
-      d.style.boxShadow = '0 10px 26px rgba(0,0,0,0.7)';
+    if (ln.ribbon) {
+      d.className = `line ${ln.ribbon === 'red' ? 'ribbon-red' : 'ribbon-yellow'}`;
+      d.style.fontSize = `${ln.size || 92}px`;
+    } else {
+      d.className = `line ${ln.color || 'white'}`;
+      d.style.fontSize = `${ln.size || baseSize}px`;
+      if (ln.box) {
+        d.style.background = ln.box === 'red' ? '#E51A1A' : '#FFD400';
+        d.style.webkitBackgroundClip = 'border-box';
+        d.style.webkitTextFillColor = ln.box === 'red' ? '#FFFFFF' : '#0A0C0E';
+        d.style.filter = 'none';
+        d.style.textShadow = 'none';
+        d.style.padding = '8px 22px';
+        d.style.display = 'inline-block';
+        d.style.alignSelf = (align === 'top' || align === 'banner_top') ? 'center' : 'flex-start';
+        d.style.borderRadius = '6px';
+        d.style.boxShadow = '0 10px 26px rgba(0,0,0,0.7)';
+      }
     }
     d.textContent = ln.text || '';
     stack.appendChild(d);
@@ -92,10 +163,8 @@
     const svg = document.getElementById('arrow-svg');
     const ang = Math.atan2(y2 - cy, x2 - cx);
     const headLen = 38;
-    const h1x = x2 - headLen * Math.cos(ang - 0.52);
-    const h1y = y2 - headLen * Math.sin(ang - 0.52);
-    const h2x = x2 - headLen * Math.cos(ang + 0.52);
-    const h2y = y2 - headLen * Math.sin(ang + 0.52);
+    const h1x = x2 - headLen * Math.cos(ang - 0.52), h1y = y2 - headLen * Math.sin(ang - 0.52);
+    const h2x = x2 - headLen * Math.cos(ang + 0.52), h2y = y2 - headLen * Math.sin(ang + 0.52);
     const dPath = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
     const hPath = `M ${h1x} ${h1y} L ${x2} ${y2} L ${h2x} ${h2y} Z`;
     svg.innerHTML = `
