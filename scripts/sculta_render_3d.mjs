@@ -184,6 +184,7 @@ async function main() {
       }
 
       const outMp4 = path.join(clipsDir, `${s.id}.mp4`);
+      const tmpMp4 = path.join(clipsDir, `${s.id}.tmp.mp4`);
       if (!onlyId && fs.existsSync(outMp4) && fs.statSync(outMp4).size > 150_000) {
         console.log(`[SKIP 3D] ${s.id} already rendered (${(fs.statSync(outMp4).size / 1e6).toFixed(2)} MB)`);
         continue;
@@ -194,7 +195,7 @@ async function main() {
         '-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(fps), '-i', '-',
         '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p',
         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-        '-an', outMp4
+        '-an', tmpMp4
       ], { stdio: ['pipe', 'ignore', 'pipe'] });
 
       let errBuf = '';
@@ -207,12 +208,16 @@ async function main() {
         const buf = Buffer.from(cap.data, 'base64');
         if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
         if ((f + 1) % 45 === 0 || f === totalFrames - 1) {
-          console.log(`    frame ${f + 1}/${totalFrames}`, { flush: true } ? '' : '');
+          console.log(`    frame ${f + 1}/${totalFrames}`);
         }
       }
       ff.stdin.end();
       const code = await new Promise(r => ff.on('close', r));
-      if (code !== 0) throw new Error(`FFmpeg failed on ${s.id}:\n${errBuf.slice(-500)}`);
+      if (code !== 0) {
+        try { fs.unlinkSync(tmpMp4); } catch {}
+        throw new Error(`FFmpeg failed on ${s.id}:\n${errBuf.slice(-500)}`);
+      }
+      fs.renameSync(tmpMp4, outMp4);
       console.log(`  [OK] ${outMp4} (${(fs.statSync(outMp4).size / 1e6).toFixed(2)} MB)`);
     }
   } finally {

@@ -4,6 +4,7 @@
 ### Performance & Reliability Fixes
 - **10× Faster CPU 3D Renders (`resources/sculta_stage.html` & `scripts/sculta_render_3d.mjs`):** Replaced double-pass `MeshPhysicalMaterial({ transmission })` with reflective translucent `MeshStandardMaterial`, optimized shadow maps to `1024×1024`, rendered WebGL at `1280×720` beneath native `1920×1080` crisp HUD callouts, removed per-frame `computeVertexNormals()`, and added skip-if-exists + per-45-frame progress logging.
 - **Fast Long-Form Acoustic Audio Synthesis (`scripts/compose_zem_audio.py`):** Added power-of-2 padded `lowpass_fft`/`bandpass_fft`, overlap-add block FFT convolution in `stereo_hall_reverb`, and `_PIANO_CACHE` memoization for repeated felt-piano notes.
+- **Atomic MP4 Writes & Exact `xfade` Boundary Sync (`scripts/sculta_render_3d.mjs` & `scripts/assemble_master.py`):** Encode all chunks/3D clips to `.tmp.mp4` and atomically rename on FFmpeg exit code 0 (preventing corrupt moov-less skip bugs); added `plan_xfade_runs()` so overlap tails apply strictly inside dissolve runs with zero drift across 8-shot batch caps.
 - **Strict Monotonic SRT Subtitles (`scripts/gen_vo.py`):** Fixed shared boundary word index between consecutive subtitle cues and enforced non-overlapping timestamps (`t0 >= prev_end + 0.02`).
 
 ## [2.0.0] — 2026-12-14 (Dec-2026 Visual-Essay Evolution & Episode 01 Gap Closure)

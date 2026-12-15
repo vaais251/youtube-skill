@@ -196,34 +196,44 @@ def render_chunk(args):
     else:
         cmd.extend(["-vf", ",".join(base_vf + post_vf)])
 
+    tmp_mp4 = out_mp4 + ".tmp.mp4"
     cmd.extend([
         "-t", f"{dur:.4f}", "-an",
         "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-        out_mp4
+        tmp_mp4
     ])
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
+        if os.path.exists(tmp_mp4):
+            os.remove(tmp_mp4)
         raise RuntimeError(f"Chunk {idx:03d} ({kind}:{src}) FAILED:\n{res.stderr[-500:]}")
+    os.replace(tmp_mp4, out_mp4)
     return out_mp4
 
 
-def stitch_runs_with_xfade(proj: str, edl: list, chunk_paths: list, fps: int) -> list:
+def plan_xfade_runs(edl: list) -> list:
+    """Partitions EDL into (i, j) inclusive runs joined by dissolve/dip_black (capped at 8 shots per run)."""
+    runs, i, n = [], 0, len(edl)
+    while i < n:
+        j = i
+        while j < n - 1 and (j - i) < 7 and edl[j].get("trans", "cut") in ("dissolve", "dip_black"):
+            j += 1
+        runs.append((i, j))
+        i = j + 1
+    return runs
+
+
+def stitch_runs_with_xfade(proj: str, edl: list, runs: list, chunk_paths: list, fps: int) -> list:
     """Groups adjacent dissolve/dip transitions into compact xfade segments so final concat stays lossless & fast."""
     runs_dir = os.path.join(proj, "edl_runs")
     os.makedirs(runs_dir, exist_ok=True)
     final_segments = []
-    i, n = 0, len(edl)
     run_idx = 0
 
-    while i < n:
-        # Collect contiguous run of shots joined by non-cut transitions (cap batch at 8 shots for low RAM!)
-        j = i
-        while j < n - 1 and (j - i) < 7 and edl[j].get("trans", "cut") in ("dissolve", "dip_black"):
-            j += 1
+    for i, j in runs:
         if j == i:
             final_segments.append(chunk_paths[i])
-            i += 1
             continue
 
         # Stitch chunks i..j with FFmpeg xfade!
@@ -259,7 +269,6 @@ def stitch_runs_with_xfade(proj: str, edl: list, chunk_paths: list, fps: int) ->
         if res.returncode != 0:
             raise RuntimeError(f"Xfade run {i}..{j} FAILED:\n{res.stderr[-500:]}")
         final_segments.append(out_run)
-        i = j + 1
 
     return final_segments
 
@@ -288,13 +297,12 @@ def main():
         edl = json.load(f)
     audit_edl(edl)
 
-    # Extra overlap tail needed on shots that xfade into the next shot
-    tails = []
-    for i, it in enumerate(edl):
-        if i < len(edl) - 1 and it.get("trans", "cut") in ("dissolve", "dip_black"):
-            tails.append(min(0.8, max(0.18, float(it.get("trans_dur", 0.42)))))
-        else:
-            tails.append(0.0)
+    # Extra overlap tail needed ONLY on shots that xfade into the next shot inside the same run!
+    runs = plan_xfade_runs(edl)
+    tails = [0.0] * len(edl)
+    for i, j in runs:
+        for k in range(i, j):
+            tails[k] = min(0.8, max(0.18, float(edl[k].get("trans_dur", 0.42))))
 
     chunk_paths = [None] * len(edl)
     done = 0
@@ -307,7 +315,7 @@ def main():
             if done % 20 == 0 or done == len(edl):
                 print(f"  [CHUNKS] {done}/{len(edl)} encoded ({fps}fps)...", flush=True)
 
-    segments = stitch_runs_with_xfade(proj, edl, chunk_paths, fps)
+    segments = stitch_runs_with_xfade(proj, edl, runs, chunk_paths, fps)
 
     concat_txt = os.path.join(proj, "concat_list.txt")
     with open(concat_txt, "w", encoding="utf-8") as f:
