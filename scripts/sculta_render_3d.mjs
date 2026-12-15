@@ -184,6 +184,10 @@ async function main() {
       }
 
       const outMp4 = path.join(clipsDir, `${s.id}.mp4`);
+      if (!onlyId && fs.existsSync(outMp4) && fs.statSync(outMp4).size > 150_000) {
+        console.log(`[SKIP 3D] ${s.id} already rendered (${(fs.statSync(outMp4).size / 1e6).toFixed(2)} MB)`);
+        continue;
+      }
       const totalFrames = Math.max(1, Math.round((s.dur || 6.0) * fps));
       console.log(`[RENDER 3D] ${s.id} (${totalFrames} frames @ ${fps}fps)...`);
       const ff = spawn(ffmpegExe, [
@@ -202,6 +206,9 @@ async function main() {
         const cap = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
         const buf = Buffer.from(cap.data, 'base64');
         if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+        if ((f + 1) % 45 === 0 || f === totalFrames - 1) {
+          console.log(`    frame ${f + 1}/${totalFrames}`, { flush: true } ? '' : '');
+        }
       }
       ff.stdin.end();
       const code = await new Promise(r => ff.on('close', r));

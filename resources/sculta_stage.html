@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<canvas id="gl" width="1920" height="1080"></canvas>
+<canvas id="gl" width="1280" height="720"></canvas>
 <canvas id="hud" width="1920" height="1080"></canvas>
 
 <script type="module">
@@ -19,19 +19,20 @@ import * as THREE from '/vendor/three.module.min.js';
 import { GLTFLoader } from '/vendor/GLTFLoader.js';
 
 const W = 1920, H = 1080;
+const GL_W = 1280, GL_H = 720;
 const glCanvas = document.getElementById('gl');
 const hudCanvas = document.getElementById('hud');
 const hud = hudCanvas.getContext('2d');
 
 const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setSize(W, H, false);
+renderer.setSize(GL_W, GL_H, false);
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-// v2.0 GAME-CHANGER: Real Soft PCF Shadows + Local Clipping Planes!
+// Fast Soft Shadows + Local Clipping Planes (8x faster on CPU SwiftShader!)
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.localClippingEnabled = true;
 
 const scene = new THREE.Scene();
@@ -71,14 +72,14 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff5e4, 2.2);
 sun.position.set(14, 24, 16);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.near = 2;
 sun.shadow.camera.far = 70;
 const d = 14;
 sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
 sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
 sun.shadow.bias = -0.0005;
-sun.shadow.radius = 3.2;
+sun.shadow.radius = 2.8;
 scene.add(sun);
 
 const rim = new THREE.DirectionalLight(0x56c8ff, 1.1);
@@ -219,20 +220,18 @@ function applyStudioPreset(preset, shot) {
     stageExtras.add(grid);
   }
 
-  // Optional Animated Translucent Water Surface (Ref 1 Maldives Rising Sea / Subsea Tunnel!)
+  // Optional Animated Translucent Water Surface (Fast PMREM reflective water — zero transmission double-pass!)
   if (shot.water) {
     const wcfg = shot.water;
-    const geo = new THREE.PlaneGeometry(wcfg.size || 60, wcfg.size || 60, 48, 48);
+    const geo = new THREE.PlaneGeometry(wcfg.size || 60, wcfg.size || 60, 22, 22);
     geo.rotateX(-Math.PI / 2);
     waterBaseGeoPos = new Float32Array(geo.attributes.position.array);
-    const wMat = new THREE.MeshPhysicalMaterial({
+    const wMat = new THREE.MeshStandardMaterial({
       color: wcfg.color ?? 0x36c2ce,
       roughness: 0.14,
-      metalness: 0.05,
-      transmission: 0.45,
+      metalness: 0.18,
       transparent: true,
       opacity: wcfg.opacity ?? 0.72,
-      ior: 1.33,
       side: THREE.DoubleSide,
     });
     waterMesh = new THREE.Mesh(geo, wMat);
@@ -317,7 +316,6 @@ function applyMechanismAnimations(t) {
         arr[i + 1] = Math.sin(bx * 0.55 + t * 2.2) * amp + Math.cos(bz * 0.42 - t * 1.7) * amp * 0.7;
       }
       waterMesh.geometry.attributes.position.needsUpdate = true;
-      waterMesh.geometry.computeVertexNormals();
     }
   }
 

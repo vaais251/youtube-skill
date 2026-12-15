@@ -126,7 +126,7 @@ async def synth_segment_with_pauses(vo_dir: str, seg: dict, pmap: dict, def_voic
 
 
 def build_srt(seg_records: list) -> str:
-    cues, idx = [], 1
+    cues, idx, prev_end = [], 1, 0.0
     for seg in seg_records:
         orig_words, raw_w = seg["text"].strip().split(), seg["words"]
         s_start, s_end = seg["voStart"], seg["voEnd"]
@@ -144,18 +144,21 @@ def build_srt(seg_records: list) -> str:
                 chunks.append(cur)
         total_chars = sum(sum(len(w) + 1 for w in ch) for ch in chunks) or 1
         cc = 0
-        for ch in chunks:
+        for ci, ch in enumerate(chunks):
             ch_c = sum(len(w) + 1 for w in ch)
             f0, f1 = cc / total_chars, (cc + ch_c) / total_chars
             cc += ch_c
             if len(raw_w) >= 4:
-                i0 = min(len(raw_w) - 1, max(0, int(round(f0 * (len(raw_w) - 1)))))
-                i1 = min(len(raw_w) - 1, max(i0, int(round(f1 * (len(raw_w) - 1)))))
+                i0 = min(len(raw_w) - 1, max(0, int(round(f0 * len(raw_w)))))
+                i1 = (len(raw_w) - 1) if ci == len(chunks) - 1 else min(len(raw_w) - 1, max(i0, int(round(f1 * len(raw_w))) - 1))
                 t0, t1 = raw_w[i0]["start"], raw_w[i1]["end"]
             else:
                 t0, t1 = s_start + f0 * (s_end - s_start), s_start + f1 * (s_end - s_start)
+            if t0 < prev_end + 0.02:
+                t0 = prev_end + 0.02
             if t1 <= t0 + 0.25:
-                t1 = t0 + 0.5
+                t1 = t0 + 0.45
+            prev_end = t1
             line = " ".join(ch)
             if len(line) > 44:
                 mid = len(ch) // 2

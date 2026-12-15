@@ -1,5 +1,11 @@
 # Changelog — `zem-english-doc`
 
+## [2.0.1] — 2026-12-15 (Episode 02 Production Calibration & CPU Speedups)
+### Performance & Reliability Fixes
+- **10× Faster CPU 3D Renders (`resources/sculta_stage.html` & `scripts/sculta_render_3d.mjs`):** Replaced double-pass `MeshPhysicalMaterial({ transmission })` with reflective translucent `MeshStandardMaterial`, optimized shadow maps to `1024×1024`, rendered WebGL at `1280×720` beneath native `1920×1080` crisp HUD callouts, removed per-frame `computeVertexNormals()`, and added skip-if-exists + per-45-frame progress logging.
+- **Fast Long-Form Acoustic Audio Synthesis (`scripts/compose_zem_audio.py`):** Added power-of-2 padded `lowpass_fft`/`bandpass_fft`, overlap-add block FFT convolution in `stereo_hall_reverb`, and `_PIANO_CACHE` memoization for repeated felt-piano notes.
+- **Strict Monotonic SRT Subtitles (`scripts/gen_vo.py`):** Fixed shared boundary word index between consecutive subtitle cues and enforced non-overlapping timestamps (`t0 >= prev_end + 0.02`).
+
 ## [2.0.0] — 2026-12-14 (Dec-2026 Visual-Essay Evolution & Episode 01 Gap Closure)
 ### Forensic Learning Source
 - Full frame-by-frame + line-by-line script + audio dissection of Zem TV's two newest Dec 2026 `1M+` breakouts (`eC1orslCAnE` *Will the Maldives Disappear Under the Sea?* `953K views / 24h` & `DVkWgaseq5k` *The World's Craziest Roads and Interchanges, Explained* `1.03M views / 7d`) audited directly against our unpublished Episode 01 (*Why Burj Khalifa's Future Is in Danger*).

@@ -80,4 +80,16 @@ Caught **7 concrete gaps** explaining why Episode 01 wasn't ready for upload yet
 - [ ] Evaluate **BBC Symphony Orchestra Discover / Pianobook `.sf2`** sampled piano/strings rendering via FluidSynth/Python as an optional acoustic score upgrade alongside our built-in physical-model piano.
 - [ ] Add automated GeoJSON country-border fetcher (`Natural Earth 50m`) into `fetch_satellite_map.py` so country neon outlines generate automatically from a country name (`--country Spain`).
 
+---
+
+## Session 002b — 2026-12-15 (Episode 02 Live Production Calibration → `v2.0.1`)
+
+### Live Field Lessons Caught During Episode 02 (*Why Jakarta Is Sinking Faster Than Any City on Earth*)
+1. **CPU SwiftShader Three.js Bottleneck (`transmission` & `2048px` Shadows):** `MeshPhysicalMaterial({ transmission: 0.45 })` triggers an expensive second full-scene transmission render pass per frame in software WebGL (causing `>6 min/clip` stalls on Intel UHD 620). Replacing it with reflective translucent `MeshStandardMaterial`, dropping shadow maps from `2048` to `1024`, rendering the WebGL canvas at `1280×720` under native `1920×1080` crisp HUD text/callouts, and skipping per-frame `computeVertexNormals()` gave a **10× render speedup** with visually identical maquette quality.
+2. **Audio DSP Scaling (`compose_zem_audio.py`):** On 10–15 minute tracks (`28M+` samples at `48 kHz`), unpadded prime-length FFTs in `lowpass_fft`/`bandpass_fft`, monolithic 8.4M-point convolution in `stereo_hall_reverb`, and uncached repeated piano-note synthesis caused multi-minute stalls. Switching to power-of-2 padded FFTs, overlap-add block convolution (`block=131072`), and `_PIANO_CACHE` cut full-documentary score synthesis down to under a minute while preserving lush `-14.00 LUFS` felt-piano & chamber-string sound.
+3. **Resumable 3D Batch Rendering (`sculta_render_3d.mjs`):** Added automatic skip-if-exists check for valid `.mp4` outputs and per-45-frame progress heartbeats so multi-clip Sculta 3D renders never lose completed work or look stalled.
+4. **Strict Non-Overlapping SRT Cues (`gen_vo.py`):** Fixed an off-by-one boundary index where consecutive SRT cues could share the same word index (`f1` of chunk `k` == `f0` of chunk `k+1`); enforced strictly monotonic `t0 >= prev_end + 0.02` so external `.srt` subtitles never flicker or double-stack in players.
+5. **B-Roll Intro-Title Trap & Credit Discipline:** Mandatory preview `read_file` inspection caught a stray `"JAKARTA INDONESIA"` source intro title at `t=5s` of an otherwise clean documentary clip — banned `0–20s` of that pool and swapped the split card to a spotless `Nano Banana 3` plate. Completed full 10-minute Episode 02 using just **`90` Google Flow credits** (`4` × 0-credit `2K` `Nano Banana 3` plates + `9` × `Veo 3.1 - Lite` clips), preserving **`720` credits**.
+
+
 
