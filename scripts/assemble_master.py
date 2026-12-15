@@ -136,10 +136,10 @@ def render_chunk(args):
         crop_z = float(it.get("crop_zoom", 1.0))
         if crop_z > 1.01:
             sw, sh = int(round(1920 * crop_z)), int(round(1080 * crop_z))
-            base_vf = [f"scale={sw}:{sh}:force_original_aspect_ratio=increase:flags=lanczos", "crop=1920:1080", GRADE]
+            base_vf = [f"scale={sw}:{sh}:force_original_aspect_ratio=increase:flags=lanczos", "crop=1920:1080", GRADE, "tpad=stop_mode=clone:stop_duration=1.5"]
         else:
-            base_vf = ["scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos", "crop=1920:1080", GRADE]
-        cmd = [FFMPEG, "-y", "-ss", f"{ss:.3f}", "-i", inp, "-t", f"{dur:.4f}"]
+            base_vf = ["scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos", "crop=1920:1080", GRADE, "tpad=stop_mode=clone:stop_duration=1.5"]
+        cmd = [FFMPEG, "-y", "-ss", f"{ss:.3f}", "-i", inp]
     elif kind == "flow":
         inp = os.path.join(proj, "flow_clips", src)
         avail = max(1.0, probe_duration(inp) - ss)
@@ -150,16 +150,17 @@ def render_chunk(args):
             "crop=1920:1080:70:32",
             "unsharp=3:3:0.35:3:3:0.0",
             GRADE,
+            "tpad=stop_mode=clone:stop_duration=1.5",
         ]
         cmd = [FFMPEG, "-y", "-ss", f"{ss:.3f}", "-i", inp]
     elif kind == "sculta":
         inp = os.path.join(proj, "sculta_clips", src)
-        base_vf = ["scale=1920:1080:flags=lanczos"]
-        cmd = [FFMPEG, "-y", "-ss", f"{ss:.3f}", "-i", inp, "-t", f"{dur:.4f}"]
+        base_vf = ["scale=1920:1080:flags=lanczos", "tpad=stop_mode=clone:stop_duration=1.5"]
+        cmd = [FFMPEG, "-y", "-ss", f"{ss:.3f}", "-i", inp]
     elif kind == "motion":
         inp = os.path.join(proj, "motion_clips", src)
-        base_vf = ["scale=1920:1080:flags=lanczos"]
-        cmd = [FFMPEG, "-y", "-ss", f"{ss:.3f}", "-i", inp, "-t", f"{dur:.4f}"]
+        base_vf = ["scale=1920:1080:flags=lanczos", "tpad=stop_mode=clone:stop_duration=1.5"]
+        cmd = [FFMPEG, "-y", "-ss", f"{ss:.3f}", "-i", inp]
     elif kind == "image":
         inp = os.path.join(proj, "assets", src)
         frames = max(2, int(round(dur * fps)))
