@@ -86,7 +86,7 @@ def audit_edl(edl: list):
 
 
 def escape_drawtext(s: str) -> str:
-    return s.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'").replace("%", "\\%")
+    return s.replace("'", "\u2019").replace("\\", "\\\\").replace(":", "\\:")
 
 
 def build_caption_filters(it: dict) -> list:
@@ -105,11 +105,11 @@ def build_caption_filters(it: dict) -> list:
     if sub:
         out.append(f"drawbox=x={x_base - 14}:y={y_base - 14}:w=560:h=82:color=0x0B1620@0.78:t=fill")
         out.append(f"drawbox=x={x_base - 14}:y={y_base - 8}:w=4:h=70:color=0x38BDF8@0.95:t=fill")
-        out.append(f"drawtext=fontfile='{FONT_SEGOE_BOLD}':text='{title}':x={x_base + 4}:y={y_base}:fontsize=26:fontcolor=white")
-        out.append(f"drawtext=fontfile='{FONT_SEGOE_REG}':text='{sub}':x={x_base + 4}:y={y_base + 34}:fontsize=18:fontcolor=0xB8CAD6")
+        out.append(f"drawtext=fontfile='{FONT_SEGOE_BOLD}':expansion=none:text='{title}':x={x_base + 4}:y={y_base}:fontsize=26:fontcolor=white")
+        out.append(f"drawtext=fontfile='{FONT_SEGOE_REG}':expansion=none:text='{sub}':x={x_base + 4}:y={y_base + 34}:fontsize=18:fontcolor=0xB8CAD6")
     else:
         out.append(
-            f"drawtext=fontfile='{FONT_SEGOE_BOLD}':text='{title}':x={x_base}:y={y_base + 18}:fontsize=28:"
+            f"drawtext=fontfile='{FONT_SEGOE_BOLD}':expansion=none:text='{title}':x={x_base}:y={y_base + 18}:fontsize=28:"
             f"fontcolor=white:box=1:boxcolor=0x0B1620@0.80:boxborderw=14"
         )
     return out
