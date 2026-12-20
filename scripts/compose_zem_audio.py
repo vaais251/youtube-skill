@@ -207,6 +207,27 @@ MOOD_BANKS = {
         "chord_sec": 9.0, "piano": True, "piano_step": 1.05, "strings": 0.58,
         "pulse_hz": 0.0, "pulse_amp": 0.0, "lp": 2100.0, "reverb": 0.38,
     },
+    # v3.0 ColdFusion signature: lush analog detuned ambient synth pad + deep warm sub + soft rhythmic shimmer
+    "coldfusion_synth": {
+        "chords": [
+            [65.41, 130.81, 196.00, 246.94, 293.66],   # Cmaj9
+            [55.00, 110.00, 164.81, 220.00, 261.63],   # Am9
+            [87.31, 130.81, 174.61, 220.00, 329.63],   # Fmaj7
+            [73.42, 146.83, 220.00, 261.63, 329.63],   # Dm9
+        ],
+        "chord_sec": 8.0, "piano": True, "piano_step": 0.62, "strings": 0.68,
+        "synth_pad": 0.55, "pulse_hz": 1.50, "pulse_amp": 0.34, "lp": 1950.0, "reverb": 0.36,
+    },
+    # v3.0 LEMMiNO signature: ultra-minimal dark obsidian sub-drone + rare reverb-drenched piano notes
+    "lemmino_minimal": {
+        "chords": [
+            [55.00, 110.00, 164.81, 220.00, 246.94],   # Am(add9)
+            [49.00,  98.00, 146.83, 196.00, 246.94],   # G6
+            [58.27, 116.54, 174.61, 220.00, 261.63],   # Bbmaj7
+        ],
+        "chord_sec": 10.0, "piano": True, "piano_step": 1.65, "strings": 0.42,
+        "synth_pad": 0.40, "pulse_hz": 0.0, "pulse_amp": 0.0, "lp": 1450.0, "reverb": 0.44,
+    },
 }
 
 
@@ -252,6 +273,21 @@ def render_mood_stem(dur_sec: float, mood: str, seed: int) -> tuple:
             beat_env = (0.5 + 0.5 * np.sin(2 * np.pi * p["pulse_hz"] * t - np.pi / 2)) ** 4.0
             sub = 0.12 * p["pulse_amp"] * (np.sin(2 * np.pi * notes[0] * t) + 0.28 * np.sin(4 * np.pi * notes[0] * t)) * beat_env
             sl += sub; sr_c += sub
+
+        # 2b. Optional warm analog ColdFusion/LEMMiNO chorus synth pad (filtered warm saw/tri blend!)
+        pad_gain = p.get("synth_pad", 0.0)
+        if pad_gain > 0.01:
+            lfo = 0.78 + 0.22 * np.sin(2 * np.pi * 0.14 * t + ci)
+            for ni, freq in enumerate(notes[:3]):
+                amp_p = (0.11 * pad_gain) / (1.0 + 0.35 * ni)
+                for det, pan in ((0.9945, 0.18), (1.0055, 0.82)):
+                    f = freq * det
+                    w = (0.55 * np.sin(2 * np.pi * f * t)
+                         + 0.28 * np.sin(4 * np.pi * f * t + 0.2)
+                         + 0.12 * np.sin(6 * np.pi * f * t + 0.5)
+                         + 0.05 * np.sin(10 * np.pi * f * t)) * amp_p * lfo
+                    sl += w * (1.0 - pan)
+                    sr_c += w * pan
 
         L[pos:end] += sl * env
         R[pos:end] += sr_c * env
@@ -361,6 +397,26 @@ def inject_sfx(sfx_l, sfx_r, t_sec: float, kind: str, gain: float = 0.6, dur_ove
         if fade > 4:
             r = np.linspace(0.0, 1.0, fade)
             sig[:fade] *= r; sig[-fade:] *= r[::-1]
+    elif kind == "terminal_blip":
+        m = min(int(0.14 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        sig = (0.65 * np.sin(2 * np.pi * 1120 * t) + 0.35 * np.sin(2 * np.pi * 2240 * t)) * np.exp(-t * 42.0) * 0.24
+    elif kind == "beat_pop":
+        m = min(int(0.22 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        f = 190.0 * np.exp(-t * 18.0) + 54.0
+        sig = (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 16.0) * 0.52 +
+               bandpass_fft(rng.normal(0, 1, m), 900.0, 4200.0) * np.exp(-t * 65.0) * 0.18)
+    elif kind == "data_sweep":
+        m = min(int(0.55 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        f = np.linspace(380.0, 960.0, m)
+        env = np.sin(np.pi * t / (m / SR)) ** 1.6
+        sig = (np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.16 + bandpass_fft(rng.normal(0, 1, m), 500.0, 2600.0) * 0.20) * env
+    elif kind == "glitch_cut":
+        m = min(int(0.18 * SR), len(sfx_l) - i0)
+        t = np.arange(m) / SR
+        sig = bandpass_fft(rng.normal(0, 1, m), 600.0, 5200.0) * np.exp(-t * 32.0) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 55 * t))) * 0.28
     else:
         return
 
@@ -418,12 +474,13 @@ def main():
             for cue in json.load(f):
                 ctype = cue.get("type", "soft_whoosh")
                 if ctype == "silence_drop":
-                    # Pull score down gracefully right before a major reveal!
+                    # LEMMiNO reveal tension: pull score down to near-silence (default 0.94 depth!) right before a major twist
                     t0 = max(0.0, float(cue["t"]))
-                    dsec = float(cue.get("dur", 1.1))
+                    dsec = float(cue.get("dur", 1.5))
+                    depth = float(cue.get("depth", 0.94))
                     i0, i1 = int(t0 * SR), min(n_tot, int((t0 + dsec) * SR))
                     if i1 > i0 + 100:
-                        dip = 1.0 - 0.72 * np.sin(np.pi * np.linspace(0, 1, i1 - i0)) ** 1.5
+                        dip = 1.0 - min(0.98, max(0.3, depth)) * (np.sin(np.pi * np.linspace(0, 1, i1 - i0)) ** 1.2)
                         drop_env[i0:i1] = np.minimum(drop_env[i0:i1], dip)
                 else:
                     inject_sfx(sfx_l, sfx_r, float(cue["t"]), ctype, float(cue.get("gain", 0.52)), cue.get("dur"))

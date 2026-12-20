@@ -1,20 +1,27 @@
-# ZemTV Evolution 2.0 — Editing, Scripting, Pacing & Visual-Essay Bible
+# ZemTV & 6-Channel AI/Tech Evolution 3.0 — Editing, Scripting, Pacing & Visual-Essay Bible
 
-Upgraded from Session 001 (4 mid-2026 videos) + **Session 002 (Dec 2026 1M+ breakouts: `eC1orslCAnE` *Will the Maldives Disappear Under the Sea?* `953K/24h` & `DVkWgaseq5k` *World's Craziest Roads & Interchanges, Explained* `1.03M/7d`)**.
+Upgraded from Session 001 (4 mid-2026 ZemTV videos) + Session 002 (Dec 2026 1M+ breakouts: *Maldives* & *Craziest Roads*) + **Session 003 (2026-12-20 forensic audit of 6 AI/Tech documentary masters totaling `56.3M+` views: ColdFusion `nVtb2vNUOdU`, LEMMiNO `I2O7blSSzpI`, Vox `SVcsDDABEkM`, Johnny Harris `k_zz3239DA0`, MagnatesMedia `dsDcQmJHwQc`, and Welch Labs `UZDiGooFs54`)**.
 
 ---
 
-## 1. Two Proven Documentary Pacing Modes (Both `23.98 / 24 fps` Cinema Cadence!)
+## 1. Three Proven Documentary Pacing Modes (All `24 fps` Cinema Cadence!)
 
 Never force every topic into one frantic cut speed. Match the pacing mode to the premise:
 
-| Dimension | Mode A — Deep Mystery / Science Visual Essay (`Maldives`) | Mode B — Multi-Marvel Engineering Anthology (`Craziest Roads`) |
-|---|---|---|
-| **Best Topics** | Single deep mystery, climate/geography threat, mega-engineering deep dive, hidden history | Top-N marvels, craziest structures, global engineering comparisons |
-| **Cold Open** | `75–90s` hypnotic cinema opening → names subject at ~`0:25` → poses **counter-intuitive paradox** at `1:10` → Stinger at `1:28` | `28–30s` rapid-fire trailer montage (`1.5–2.5s`/shot) teasing all 6–7 marvels → Stinger right at `0:28.5`! |
-| **Cut Cadence** | Smooth `0.4–0.6s` cross-dissolves + continuous `6–12s` animated 3D simulations & charts (`39` hard cuts, constant internal motion) | High-energy `22` cuts in first `60s` (`2.73s/cut`), `4.09s` median shot across `176` cuts |
-| **Audio Score** | `contemplative_piano` (`-14.5` to `-14.0 LUFS`): warm felt piano + chamber strings + long breathing pauses | `wonder_engineering` (`-13.5 LUFS`): curious rhythmic arps + bright strings + crisp diegetic foley (waves, trains, jets, gavel) |
-| **Narrative Spine** | One continuous logical domino chain (*Origin → Physics → Hidden Crisis → Paradox Payoff → 3 Fixes + Limits → Poetic Thesis*) | 6–7 self-contained `2-min` micro-documentaries (*Hook → Map Zoom → Constraint → 3D Build → Human Twist → Payoff*) |
+| Dimension | Mode A — Deep Mystery / Science Visual Essay (`Maldives`) | Mode B — Multi-Marvel Engineering Anthology (`Craziest Roads`) | Mode C — Dark-Tech AI & Systems Documentary (`v3.0` — 6-Channel Blend!) |
+|---|---|---|---|
+| **Best Topics** | Climate/geography threat, mega-engineering deep dive, hidden history | Top-N marvels, craziest structures, global comparisons | AI, semiconductors, tech history, financial bubbles, cyber/safety investigations |
+| **Cold Open** | `75–90s` hypnotic cinema → names subject at ~`0:25` → paradox → Stinger | `28–30s` rapid trailer montage (`1.5–2.5s`/shot) → Stinger at `0:28.5` | **MagnatesMedia `30–40s` high-stakes contrast hook** (e.g., 2026 Riemann proof hard-cut to 2023 glitching AI!) → **LEMMiNO silence drop** → **NULL POINT Stinger** |
+| **Visual Grammar** | Smooth dissolves + real satellite maps + atmospheric B-roll | High-energy `22` cuts/60s + 2-min mini-docs | **ColdFusion** dark-mode timelines & exploded silicon hardware + **LEMMiNO** 3D archival drift & pitch-black chapter cards + **Johnny Harris** floating cutouts w/ tactile grain + **Vox** progressive charts & highlighted research papers + **Welch Labs** dark-canvas technical intuition & wireframe tensors (**ZERO childish pastel 3D blocks!**) |
+| **Audio Score** | `contemplative_piano` (`-14.0 LUFS`) | `wonder_engineering` (`-13.5 LUFS`) | **`coldfusion_synth`** + **`lemmino_minimal`** + **`contemplative_piano`** (`-14.0 LUFS`), with **`94%` LEMMiNO `silence_drop` vacuums (`1.2–2.0s`)** right before shocking stats or twists! |
+| **Narrative Spine** | Continuous logical domino chain | 6–7 self-contained `2-min` micro-docs | **5-Act Contradiction Chain** (*Illusion of Overnight → The 4 Invisible Sparks → Follow the Trillions → The Jagged Reality Check → Hard Walls & Human Bottleneck*) |
+
+### How to Blend All 6 Channels Without Over-Editing (`Mode C` Golden Rule)
+- **Hook (`0:00–0:35`) & Historical Stills:** MagnatesMedia stakes setup + `drawMagnatesParallax25D`.
+- **Overall Canvas & Calm Backbone:** ColdFusion chronological dark-mode UI (`drawColdFusionTimeline`) + LEMMiNO minimalist wide-tracked chapter cards (`drawLemminoChapterCard`), 3D evidence drifts (`drawLemminoArchivalDrift`), and `silence_drop` reveals.
+- **Introducing People, Labs & Rival Companies:** Johnny Harris floating cutouts with soft drop shadows & beat-synced pops (`drawJohnnyHarrisCutoutStage`).
+- **Explaining Data, Landmark Papers & Technical "Why" Moments:** Vox tilted macro paper zooms (`drawVoxPaperZoom`) + progressive layer-by-layer charts (`drawVoxProgressiveChart`) + Welch Labs dark-canvas explainers (`drawWelchLabsExplainer` & `welch_tensor` 3D).
+- **Zero Visual Clutter:** Never stack two competing styles in the same shot. Each shot owns ONE clean craft role!
 
 ---
 

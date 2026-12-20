@@ -20,6 +20,11 @@ Upgraded from Session 001 (24-thumb grid) + **Session 002 (Dec 2026 1M+ breakout
 - **Visual Plate:** Right `58%` shows a dramatic comparison or underground cutaway where the viewer's eye needs guidance to ONE specific detail.
 - **Typography:** Left-third stacked condensed (`White` + `#FFD400` Yellow + optional `#E51A1A` Crimson badge) + crisp white-outlined curved red arrow aimed straight at the impossible anomaly.
 
+### Layout 4 — `tech_noir` (`v3.0` — ColdFusion / Welch Labs / NULL POINT AI & Tech Documentaries!)
+- **Visual Plate:** High-contrast dark obsidian focal image on the right `55%` (e.g., glowing macro silicon chip, luminous wireframe neural brain, dark monolithic server hall, or dramatic human-vs-machine visual contrast) with subtle cyan/amber rim light.
+- **Typography:** Ultra-crisp heavy sans-serif (`Segoe UI Black / Arial Black`, zero clunky black outline stroke — clean deep drop shadow) alternating pure **White** + electric **Cyan (`#38BDF8`)** or **Amber-Gold (`#FFD400`)** punchline (`70 YEARS` / `TO DETONATE` or `THE SUDDEN` / `RISE OF AI`).
+- **Config example:** `"align": "tech_noir"`, `"lines": [{"text": "70 YEARS", "color": "white"}, {"text": "IN THE DARK", "color": "cyan"}]`
+
 ---
 
 ## 2. Universal Non-Negotiable Laws

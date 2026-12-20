@@ -47,6 +47,17 @@
     text-shadow: 0 0 28px rgba(255,190,0,0.48), 0 10px 24px rgba(0,0,0,0.95), 0 4px 0 rgba(0,0,0,0.95);
   }
   .line.red { color: #FF2B2B; }
+  .line.cyan {
+    color: #38BDF8;
+    -webkit-text-stroke: 2.5px rgba(0,0,0,0.88); paint-order: stroke fill;
+    text-shadow: 0 0 28px rgba(56,189,248,0.52), 0 10px 24px rgba(0,0,0,0.95), 0 4px 0 rgba(0,0,0,0.95);
+  }
+  .line.tech-sans {
+    font-family: 'Segoe UI', 'Arial Black', sans-serif; font-weight: 900;
+    letter-spacing: -1px; line-height: 0.96;
+    -webkit-text-stroke: 0px transparent;
+    text-shadow: 0 8px 34px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.9);
+  }
 
   /* Ref 1 Maldives Dec-2026 Tilted Highlighter Ribbon (953K views/24h!) */
   .ribbon-yellow {
@@ -117,6 +128,13 @@
     document.getElementById('scrim').style.background =
       'linear-gradient(90deg, rgba(2,6,12,0.92) 0%, rgba(2,6,12,0.74) 40%, rgba(2,6,12,0.10) 62%, rgba(2,6,12,0.0) 100%)';
     document.getElementById('grain').style.opacity = '0.10';
+  } else if (align === 'tech_noir') {
+    // v3.0 ColdFusion / MagnatesMedia / Welch Labs dark-tech editorial layout
+    stack.style.left = '56px'; stack.style.width = '680px'; stack.style.gap = '8px';
+    document.getElementById('scrim').style.background =
+      'linear-gradient(90deg, rgba(3,6,11,0.94) 0%, rgba(3,6,11,0.76) 42%, rgba(3,6,11,0.12) 64%, rgba(3,6,11,0.0) 100%),' +
+      'radial-gradient(ellipse at 72% 48%, rgba(56,189,248,0.10) 0%, rgba(0,0,0,0.55) 75%)';
+    document.getElementById('grain').style.opacity = '0.07';
   }
 
   const badgeText = p.get('badge') || '';
@@ -137,7 +155,7 @@
       d.className = `line ${ln.ribbon === 'red' ? 'ribbon-red' : 'ribbon-yellow'}`;
       d.style.fontSize = `${ln.size || 92}px`;
     } else {
-      d.className = `line ${ln.color || 'white'}`;
+      d.className = `line ${ln.color || 'white'}${align === 'tech_noir' ? ' tech-sans' : ''}`;
       d.style.fontSize = `${ln.size || baseSize}px`;
       if (ln.box) {
         d.style.background = ln.box === 'red' ? '#E51A1A' : '#FFD400';

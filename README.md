@@ -1,12 +1,13 @@
-# `zem-english-doc` — English Investigative Documentary & Continuous Learning Skill
+# `zem-english-doc` (`v3.0.0`) — Broadcast AI/Tech & Investigative Documentary Studio
 
-A self-evolving, broadcast-grade Antigravity Agent Skill for producing **14–18 minute 16:9 English investigative documentaries** inspired by the forensic editing, pacing, 3D cutaway, and thumbnail psychology of **ZemTV (`@ZemTV.Official`)** — supercharged with **Sculta (`v0.4.7`)** zero-GPU headless 3D modeling, **Google Flow (`Veo 3.1` + `Nano Banana 3`)**, **Gemini**, **Google Vids**, and a **Weekly Continuous Learning Loop**.
+A self-evolving, broadcast-grade Antigravity Agent Skill for producing **14–22 minute `1080p24` 16:9 English documentaries** evolved from forensic dissection of **ZemTV (`@ZemTV.Official`)** AND six elite AI/technology documentary channels (`56.3M+` combined views: **ColdFusion**, **LEMMiNO**, **Vox**, **Johnny Harris**, **MagnatesMedia**, and **Welch Labs**) — supercharged with **Cinema Dark-Tech 3D (`Sculta v0.4.7` + Three.js PBR & Welch Wireframe Tensors — Zero Toy Blocks!)**, **Google Flow (`Veo 3.1` + `Nano Banana 3`)**, real Esri Mercator satellite maps, and a **Weekly Continuous Learning Loop**.
 
-## Key Capabilities
-- **Forensic 7-Layer Visual Stack:** Audited real `1080p` B-roll + Google Flow `Veo 3.1` cinema + `Sculta` 3D animated cutaways & blueprints + Dark-Emerald Vox/Zem motion boards + `Nano Banana 3` 2.5D parallax plates + Animated desaturated satellite maps + Torn-paper highlighted proof documents.
-- **Zero-GPU 3D Production (`Sculta v0.4.7`):** Compiles parametric `Sculta-Pipe` CAD models into watertight `.glb` + `.svg` engineering blueprints in `~15–25 ms` on CPU, animated via headless Chrome + Three.js at `1080p30`.
-- **Broadcast Audio Engine:** Free neural narration (`edge-tts` `en-US-AndrewMultilingualNeural` with word-level timestamps & verbatim `.srt`) + 6-mood cinematic story score + beat-synced whooshes/sub-hits/clicks mastered to `-13.5 LUFS`, `≤ -1.0 dBTP`.
-- **High-CTR Packaging:** Locked White + Safety Yellow + Crimson Red condensed typography + curved white-outlined red arrow + `180px` mobile feed consistency proof sheet.
+## Key Capabilities (`v3.0.0`)
+- **3 Documentary Pacing Modes:** Contemplative Visual Essay (Mode A), Kinetic Engineering Anthology (Mode B), and **Dark-Tech AI & Systems Documentary (Mode C — 6-Channel Blend)** supporting custom channel brands (**NULL POINT**, **MERIDIAN**).
+- **Zero-Toy-Block Cinema 3D (`Sculta v0.4.7` + Three.js `v3.0`):** Procedural PBR etched-silicon & brushed-metal micro-textures, reflective floor lattices, Welch Labs translucent wireframe neural volumes with internal activation clouds (`dark_silicon`, `welch_tensor`, `coldfusion_exploded`, `lemmino_void`), and organic film grain.
+- **6-Channel Visual-Essay Motion SDK (`zem_motion_studio.js` v3.0):** ColdFusion timelines, LEMMiNO 3D archival drifts & wide-tracked chapter cards, Vox progressive charts & macro highlighted papers, Johnny Harris floating cutouts, MagnatesMedia 2.5D parallax, Welch Labs GPU/Transformer/Jagged-Frontier explainers, and real Esri satellite maps.
+- **Broadcast Audio Engine (`compose_zem_audio.py` v3.0):** Expressive neural narration (`edge-tts` with inline `[PAUSE:x.x]` & verbatim `.srt`) + warm analog `coldfusion_synth`, `lemmino_minimal`, and felt-piano scores + `94%` LEMMiNO `silence_drop` reveals + foley mastered to **`-14.0 LUFS`**, **`≤ -1.0 dBTP`**.
+- **High-CTR Packaging:** 4 proven layouts (`tech_noir`, `banner_top`, `grunge_left`, `left`) + `180px` mobile feed consistency proof sheet.
 - **Continuous Weekly Learning:** Built-in `scripts/weekly_channel_audit.py`, `references/weekly-learning-protocol.md`, and `LEARNING_LOG.md` so scheduled weekly sessions continuously inspect new viral outliers and upgrade the skill.
 
 ## Prerequisites

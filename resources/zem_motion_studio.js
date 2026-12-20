@@ -1,16 +1,21 @@
 /**
- * zem_motion_studio.js (v2.0.0) — Elite Visual-Essay & Investigative Documentary Motion SDK
- * Upgraded from forensic frame-by-frame dissection of Dec 2026 Zem TV 1M+ breakouts
- * (Maldives Disappear 953K/24h & Craziest Roads 1.03M) + Vox/Fern craft standards.
+ * zem_motion_studio.js (v3.0.0) — Elite 6-Channel AI/Tech & Investigative Documentary Motion SDK
+ * Evolved from forensic dissection of:
+ *   - Dec 2026 Zem TV 1M+ breakouts (Maldives 953K/24h & Craziest Roads 1.03M)
+ *   - Six AI/Tech Documentary Masters (56.3M+ views): ColdFusion, LEMMiNO, Vox,
+ *     Johnny Harris, MagnatesMedia, and Welch Labs!
  *
- * Core Craft Laws (v2.0.0):
- *   1. ZERO PowerPoint bullet slides — communicate with diagrams, maps, split comparisons,
- *      icon matrices, animated charts, and real photographic cards.
- *   2. Modern sleek typography inside the video (Segoe UI / Inter / Bahnschrift) inside
- *      frosted dark-glass pills — save heavy Impact/condensed display strictly for thumbnails & big titles.
- *   3. Real Mercator-projected satellite earth maps (from fetch_satellite_map.py) with
- *      glowing neon border traces, hatched danger zones, curved arcs, and animated clocks.
- *   4. Viewfinder-framed archival footage (blurred backdrop + crisp L-brackets + glass caption).
+ * v3.0.0 Additions:
+ *   - drawFilmGrain              : Tactile organic 35mm grain overlay (Johnny Harris / MagnatesMedia)
+ *   - drawColdFusionTimeline     : Chronological dark-tech era scrubber + glowing milestone bar
+ *   - drawLemminoArchivalDrift   : Pitch-black void + 3D-tilted archival/terminal cards + bokeh pull-out
+ *   - drawLemminoChapterCard     : Ultra-minimalist pitch-black wide-tracked chapter titles + dust motes
+ *   - drawVoxPaperZoom           : Tilted shallow-DOF research paper macro zoom + yellow highlighter sweep
+ *   - drawVoxProgressiveChart    : Layer-by-layer animated charts (axes -> baseline -> inflection -> callouts)
+ *   - drawJohnnyHarrisCutoutStage: Tactile grained canvas + floating layered cutouts w/ soft drop shadows
+ *   - drawMagnatesParallax25D    : True multi-plane foreground/background 2.5D photo parallax + haze
+ *   - drawWelchLabsExplainer     : Dark-canvas visual intuition (gpu_parallel, self_attention, jagged_frontier)
+ *   - drawNullPointStinger       : Minimalist NULL POINT (Ø + glowing amber dot + precision crosshairs)
  */
 
 export const ZEM = {
@@ -1204,5 +1209,1295 @@ export const ZEM = {
     }
     if (cur) lines.push(cur);
     return lines;
+  },
+
+  // ---------------------------------------------------------------------------
+  // 6. v3.0 SIX-CHANNEL AI & TECH DOCUMENTARY MODULE SUITE
+  //    (ColdFusion · LEMMiNO · Vox · Johnny Harris · MagnatesMedia · Welch Labs)
+  // ---------------------------------------------------------------------------
+
+  _grainCanvas: null,
+  drawFilmGrain(ctx, t = 0, alpha = 0.042) {
+    if (!ZEM._grainCanvas) {
+      const gc = document.createElement('canvas');
+      gc.width = 160; gc.height = 160;
+      const gctx = gc.getContext('2d');
+      const img = gctx.createImageData(160, 160);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+        const v = Math.floor((s - Math.floor(s)) * 255);
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      gctx.putImageData(img, 0, 0);
+      ZEM._grainCanvas = gc;
+    }
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const pat = ctx.createPattern(ZEM._grainCanvas, 'repeat');
+    const ox = Math.floor((t * 179) % 160), oy = Math.floor((t * 107) % 160);
+    ctx.translate(-ox, -oy);
+    ctx.fillStyle = pat;
+    ctx.fillRect(ox, oy, ZEM.W, ZEM.H);
+    ctx.restore();
+  },
+
+  _drawDustMotes(ctx, t, count = 48, color = 'rgba(210,226,242,0.28)') {
+    ctx.save();
+    ctx.fillStyle = color;
+    for (let i = 0; i < count; i++) {
+      const s1 = Math.sin(i * 127.1 + 3.1) * 43758.5453;
+      const s2 = Math.sin(i * 269.5 + 17.7) * 43758.5453;
+      const s3 = Math.sin(i * 419.2 + 51.3) * 43758.5453;
+      const f1 = s1 - Math.floor(s1), f2 = s2 - Math.floor(s2), f3 = s3 - Math.floor(s3);
+      const x = ((f1 * ZEM.W + t * (8 + f3 * 16)) % (ZEM.W + 40)) - 20;
+      const y = ((f2 * ZEM.H - t * (5 + f1 * 12) + ZEM.H * 4) % (ZEM.H + 40)) - 20;
+      const r = 1.1 + f3 * 2.2;
+      ctx.globalAlpha = 0.14 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + i));
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  _drawSpacedText(ctx, text, cx, y, spacing = 10, align = 'center') {
+    const chars = [...String(text || '')];
+    const ws = chars.map((ch) => ctx.measureText(ch).width);
+    const total = ws.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+    let x = align === 'center' ? cx - total / 2 : (align === 'right' ? cx - total : cx);
+    ctx.textAlign = 'center';
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], x + ws[i] / 2, y);
+      x += ws[i] + spacing;
+    }
+    return total;
+  },
+
+  /**
+   * 1. COLDFUSION — Dark-Mode Chronological Tech-History Timeline & Era Scrubber
+   * opts: { title, subtitle, kicker, eras: [{ year, label, sub, stat, color, active, t0 }], activeIdx, progressEnd }
+   */
+  drawColdFusionTimeline(ctx, opts, t, dur = 7.0) {
+    const { W, H } = ZEM;
+    // Deep ColdFusion obsidian-charcoal radial canvas
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.5, W * 0.72);
+    bg.addColorStop(0, '#0D1724');
+    bg.addColorStop(0.6, '#060A10');
+    bg.addColorStop(1, '#030508');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle precision coordinate grid + crosshairs
+    ctx.save();
+    ctx.strokeStyle = 'rgba(120,170,220,0.045)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+
+    ZEM._drawDustMotes(ctx, t, 36, 'rgba(56,189,248,0.22)');
+
+    // Header
+    const hp = ZEM.easeOut(ZEM.prog(t, 0.05, 0.55));
+    ctx.save();
+    ctx.globalAlpha = hp;
+    if (opts.kicker) {
+      ctx.font = `700 16px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = opts.accent || '#38BDF8';
+      ZEM._drawSpacedText(ctx, opts.kicker.toUpperCase(), W / 2, 118, 5, 'center');
+    }
+    ctx.font = `800 50px ${ZEM.FONT_UI}`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.fillText(opts.title || 'THE SEVENTY-YEAR FUSE', W / 2, 178 + (1 - hp) * 14);
+    if (opts.subtitle) {
+      ctx.font = `500 22px ${ZEM.FONT_UI}`;
+      ctx.fillStyle = '#8FA6BC';
+      ctx.fillText(opts.subtitle, W / 2, 218 + (1 - hp) * 10);
+    }
+    ctx.restore();
+
+    // Horizontal chronological timeline rail
+    const xL = 150, xR = W - 150, railY = 560;
+    const eras = opts.eras || [];
+    const n = Math.max(1, eras.length);
+    const scrub = ZEM.easeInOut(ZEM.prog(t, 0.35, Math.max(1.5, dur - 1.2))) * (opts.progressEnd ?? 1.0);
+
+    // Track base
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(xL, railY); ctx.lineTo(xR, railY); ctx.stroke();
+
+    // Glowing active beam
+    const bx = ZEM.lerp(xL, xR, scrub);
+    const rg = ctx.createLinearGradient(xL, 0, bx, 0);
+    rg.addColorStop(0, '#38BDF8');
+    rg.addColorStop(0.65, '#818CF8');
+    rg.addColorStop(1, '#F59E0B');
+    ctx.shadowColor = '#38BDF8'; ctx.shadowBlur = 18;
+    ctx.strokeStyle = rg;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(xL, railY); ctx.lineTo(bx, railY); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Leading glow spark
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(bx, railY, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Milestone nodes alternating cleanly above & below
+    eras.forEach((era, i) => {
+      const frac = n === 1 ? 0.5 : i / (n - 1);
+      const nx = ZEM.lerp(xL, xR, frac);
+      const p = ZEM.easeOut(ZEM.prog(t, era.t0 ?? (0.4 + frac * (dur - 2.0)), 0.55));
+      if (p <= 0.01) return;
+      const above = i % 2 === 0;
+      const col = era.color || '#38BDF8';
+      const stemH = above ? -128 : 128;
+
+      ctx.save();
+      ctx.globalAlpha = p;
+
+      // Vertical connector hairline
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = p * 0.65;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(nx, railY); ctx.lineTo(nx, railY + stemH * p); ctx.stroke();
+
+      // Node ring
+      ctx.globalAlpha = p;
+      ctx.fillStyle = '#060A10';
+      ctx.beginPath(); ctx.arc(nx, railY, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(nx, railY, 4, 0, Math.PI * 2); ctx.fill();
+
+      // Dark-glass milestone card
+      const cw = 320, ch = era.stat ? 156 : 122;
+      const cx = ZEM.clamp(nx - cw / 2, 48, W - cw - 48);
+      const cy = above ? (railY + stemH - ch - 10) : (railY + stemH + 10);
+
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+      ctx.fillStyle = 'rgba(11, 18, 28, 0.90)';
+      ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = era.highlight ? col : 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = era.highlight ? 2.2 : 1.2;
+      ctx.stroke();
+
+      // Top accent line
+      ctx.fillStyle = col;
+      ctx.fillRect(cx + 16, cy, 68, 3);
+
+      ctx.textAlign = 'left';
+      ctx.font = `700 18px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = col;
+      ctx.fillText(era.year, cx + 18, cy + 32);
+
+      ctx.font = `700 22px ${ZEM.FONT_UI}`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(era.label, cx + 18, cy + 64);
+
+      if (era.sub) {
+        ctx.font = `400 15px ${ZEM.FONT_UI}`;
+        ctx.fillStyle = '#9BB0C4';
+        const lines = ZEM.wrapText(ctx, era.sub, cw - 36);
+        lines.slice(0, 2).forEach((ln, li) => ctx.fillText(ln, cx + 18, cy + 90 + li * 20));
+      }
+      if (era.stat) {
+        ctx.font = `800 17px ${ZEM.FONT_MONO}`;
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillText(era.stat, cx + 18, cy + ch - 16);
+      }
+      ctx.restore();
+    });
+
+    if (opts.footer) {
+      ctx.save();
+      ctx.font = `500 15px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = 'rgba(148,163,184,0.58)';
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.footer, W / 2, H - 44);
+      ctx.restore();
+    }
+    ZEM.drawFilmGrain(ctx, t, 0.036);
+  },
+
+  /**
+   * 2. LEMMiNO — Pitch-Black Minimalist Wide-Tracked Chapter Title Card (02_LEMMiNO signature!)
+   */
+  drawLemminoChapterCard(ctx, opts, t, dur = 3.2) {
+    const { W, H } = ZEM;
+    ctx.fillStyle = '#040507';
+    ctx.fillRect(0, 0, W, H);
+    const rg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.55);
+    rg.addColorStop(0, 'rgba(30, 42, 58, 0.22)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    ZEM._drawDustMotes(ctx, t, 42, 'rgba(215,225,235,0.22)');
+
+    const pIn = ZEM.easeOut(ZEM.prog(t, 0.08, 0.72));
+    const pOut = 1 - ZEM.easeInOut(ZEM.prog(t, dur - 0.55, 0.55));
+    const alpha = pIn * ZEM.clamp(pOut, 0, 1);
+    const driftScale = ZEM.lerp(0.97, 1.03, ZEM.clamp(t / Math.max(0.1, dur)));
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(driftScale, driftScale);
+
+    // Subtle numeral / act tag
+    if (opts.numeral) {
+      ctx.font = `600 18px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = opts.accent || '#F59E0B';
+      ZEM._drawSpacedText(ctx, String(opts.numeral).toUpperCase(), 0, -76, 8, 'center');
+    }
+
+    // Wide-tracked ultra-clean white uppercase title
+    ctx.font = `700 58px ${ZEM.FONT_UI}`;
+    ctx.fillStyle = '#F8FAFC';
+    ctx.shadowColor = 'rgba(255,255,255,0.16)';
+    ctx.shadowBlur = 22;
+    ZEM._drawSpacedText(ctx, String(opts.title || 'CHAPTER').toUpperCase(), 0, 4, 14, 'center');
+    ctx.shadowBlur = 0;
+
+    // Razor-thin expanding hairline rule
+    const lineW = 360 * ZEM.easeOut(ZEM.prog(t, 0.25, 0.85));
+    const lg = ctx.createLinearGradient(-lineW / 2, 0, lineW / 2, 0);
+    lg.addColorStop(0, 'rgba(255,255,255,0)');
+    lg.addColorStop(0.5, opts.accent || 'rgba(245,158,11,0.85)');
+    lg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-lineW / 2, 34); ctx.lineTo(lineW / 2, 34); ctx.stroke();
+
+    if (opts.subtitle) {
+      ctx.font = `400 22px ${ZEM.FONT_UI}`;
+      ctx.fillStyle = '#94A3B8';
+      ZEM._drawSpacedText(ctx, opts.subtitle, 0, 78, 3, 'center');
+    }
+    ctx.restore();
+    ZEM.drawFilmGrain(ctx, t, 0.032);
+  },
+
+  /**
+   * 3. LEMMiNO — Pitch-Black 3D-Drifting Archival Terminal / Evidence Card + Crimson Underline & Bokeh Pull-Out
+   * Mirrors Cicada 3301 (00:09, 00:21, 00:45, 00:51): dark tilted card, crimson underline sweep, dramatic pull-out!
+   */
+  drawLemminoArchivalDrift(ctx, opts, t, dur = 7.0) {
+    const { W, H } = ZEM;
+    ctx.fillStyle = '#040507';
+    ctx.fillRect(0, 0, W, H);
+    const rg = ctx.createRadialGradient(W * 0.5, H * 0.48, 30, W * 0.5, H * 0.5, W * 0.6);
+    rg.addColorStop(0, 'rgba(24, 30, 40, 0.35)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    ZEM._drawDustMotes(ctx, t, 45, 'rgba(220,230,240,0.20)');
+
+    const f = ZEM.clamp(t / Math.max(0.1, dur));
+    const pullP = opts.pullOut ? ZEM.easeInOut(ZEM.prog(t, opts.pullOut.t0 ?? (dur * 0.58), 0.75)) : 0;
+
+    // Render tilted dark archival card (blurs cleanly when pullOut triggers!)
+    ctx.save();
+    if (pullP > 0.02) {
+      ctx.filter = `blur(${(pullP * 10).toFixed(1)}px) brightness(${ZEM.lerp(1.0, 0.34, pullP).toFixed(2)})`;
+    }
+    const cx = W / 2 + ZEM.lerp(-28, 22, f);
+    const cy = H / 2 + ZEM.lerp(18, -14, f);
+    const rotDeg = ZEM.lerp(opts.rot0 ?? -3.2, opts.rot1 ?? 1.2, f);
+    const sc = ZEM.lerp(opts.z0 ?? 0.94, opts.z1 ?? 1.07, f);
+    ctx.translate(cx, cy);
+    ctx.rotate((rotDeg * Math.PI) / 180);
+    ctx.scale(sc, sc);
+
+    const cw = 1120, ch = 660;
+    ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 64; ctx.shadowOffsetY = 24;
+    ctx.fillStyle = opts.cardBg || '#080B10';
+    ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+    ctx.shadowBlur = 0;
+
+    // Crisp LEMMiNO 2px stark white border
+    ctx.strokeStyle = 'rgba(248,250,252,0.88)';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(-cw / 2, -ch / 2, cw, ch);
+
+    // Optional terminal / archive header bar
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(-cw / 2 + 2, -ch / 2 + 2, cw - 4, 48);
+    ctx.font = `700 17px ${ZEM.FONT_MONO}`;
+    ctx.fillStyle = opts.headerColor || '#EF4444';
+    ctx.textAlign = 'left';
+    ctx.fillText(opts.header || 'ARCHIVE RECORD // VERIFIED LOG', -cw / 2 + 28, -ch / 2 + 32);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText(opts.timestamp || '2026', cw / 2 - 28, -ch / 2 + 32);
+
+    // Body lines + animated crimson underline sweep on target line(s)
+    ctx.textAlign = 'left';
+    const lines = opts.lines || [];
+    const ulSet = new Set(opts.underlineIndices || []);
+    const ulProg = ZEM.easeInOut(ZEM.prog(t, opts.underlineT0 ?? 1.2, 1.3));
+    let ly = -ch / 2 + 124;
+    lines.forEach((ln, idx) => {
+      const isMono = opts.mono !== false;
+      ctx.font = ln.bold
+        ? `700 ${ln.size || 30}px ${isMono ? ZEM.FONT_MONO : ZEM.FONT_UI}`
+        : `400 ${ln.size || 27}px ${isMono ? ZEM.FONT_MONO : ZEM.FONT_UI}`;
+      const text = typeof ln === 'string' ? ln : ln.text;
+      const wrapped = ZEM.wrapText(ctx, text, cw - 96);
+      wrapped.forEach((wln, wi) => {
+        ctx.fillStyle = (typeof ln === 'object' && ln.color) ? ln.color : (ulSet.has(idx) ? '#FFFFFF' : '#CBD5E1');
+        ctx.fillText(wln, -cw / 2 + 48, ly);
+        if (ulSet.has(idx) && ulProg > 0.01) {
+          const lineP = ZEM.clamp(ulProg * wrapped.length - wi, 0, 1);
+          const tw = ctx.measureText(wln).width;
+          ctx.fillStyle = opts.underlineColor || '#E82B2B';
+          ctx.fillRect(-cw / 2 + 48, ly + 8, tw * lineP, 4);
+        }
+        ly += (ln.size || 27) + 18;
+      });
+      ly += 14;
+    });
+
+    if (opts.stampText) {
+      ctx.font = `700 18px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = opts.underlineColor || '#E82B2B';
+      ctx.fillText(opts.stampText, -cw / 2 + 48, ch / 2 - 36);
+    }
+    ctx.restore();
+
+    // LEMMiNO 00:51 Foreground Bokeh Pull-Out Quote!
+    if (opts.pullOut && pullP > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = pullP;
+      ctx.translate(W / 2, H / 2 + (1 - pullP) * 18);
+      ctx.textAlign = 'center';
+      if (opts.pullOut.kicker) {
+        ctx.font = `700 18px ${ZEM.FONT_MONO}`;
+        ctx.fillStyle = opts.pullOut.color || '#EF4444';
+        ZEM._drawSpacedText(ctx, opts.pullOut.kicker.toUpperCase(), 0, -56, 6, 'center');
+      }
+      ctx.font = `700 44px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 24;
+      const qLines = ZEM.wrapText(ctx, opts.pullOut.text, 1480);
+      qLines.forEach((ql, qi) => ctx.fillText(ql, 0, qi * 58));
+      ctx.restore();
+    }
+
+    ZEM.drawFilmGrain(ctx, t, 0.036);
+  },
+
+  /**
+   * 4. VOX — Tilted Shallow-DOF Research Paper Macro Zoom + Translucent Highlighter Sweep (03_Vox 00:27–00:33)
+   */
+  drawVoxPaperZoom(ctx, opts, t, dur = 6.5) {
+    const { W, H } = ZEM;
+    ctx.fillStyle = '#181A1C';
+    ctx.fillRect(0, 0, W, H);
+
+    const f = ZEM.easeInOut(ZEM.clamp(t / Math.max(0.1, dur)));
+    const zoom = ZEM.lerp(opts.z0 ?? 1.0, opts.z1 ?? 1.18, f);
+    const panY = ZEM.lerp(opts.panY0 ?? 35, opts.panY1 ?? -42, f);
+    const rot = (ZEM.lerp(opts.rot0 ?? -2.2, opts.rot1 ?? -0.6, f) * Math.PI) / 180;
+
+    ctx.save();
+    ctx.translate(W / 2, H / 2 + panY);
+    ctx.rotate(rot);
+    ctx.scale(zoom, zoom);
+
+    // Authentic academic paper sheet (arXiv / Nature / NeurIPS)
+    const pw = 1340, ph = 980;
+    ctx.shadowColor = 'rgba(0,0,0,0.72)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
+    ctx.fillStyle = '#F4F2EC';
+    ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+    ctx.shadowBlur = 0;
+
+    // Subtle paper grain / hairline margin
+    ctx.strokeStyle = 'rgba(20, 25, 30, 0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-pw / 2 + 44, -ph / 2 + 44, pw - 88, ph - 88);
+
+    // Paper header / journal tag
+    ctx.textAlign = 'left';
+    ctx.font = `700 17px ${ZEM.FONT_MONO}`;
+    ctx.fillStyle = '#64748B';
+    ctx.fillText(opts.journal || 'ARXIV PREPRINT • COMPUTER SCIENCE', -pw / 2 + 78, -ph / 2 + 86);
+    ctx.textAlign = 'right';
+    ctx.fillText(opts.date || 'JUNE 2017', pw / 2 - 78, -ph / 2 + 86);
+
+    // Title + Authors centered in classic academic serif
+    ctx.textAlign = 'center';
+    ctx.font = `700 44px ${ZEM.FONT_SERIF}`;
+    ctx.fillStyle = '#0F172A';
+    const tLines = ZEM.wrapText(ctx, opts.paperTitle || 'Attention Is All You Need', pw - 180);
+    let cy = -ph / 2 + 158;
+    for (const ln of tLines) { ctx.fillText(ln, 0, cy); cy += 52; }
+
+    if (opts.authors) {
+      ctx.font = `italic 21px ${ZEM.FONT_SERIF}`;
+      ctx.fillStyle = '#475569';
+      const aLines = ZEM.wrapText(ctx, opts.authors, pw - 200);
+      cy += 4;
+      for (const al of aLines) { ctx.fillText(al, 0, cy); cy += 28; }
+    }
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(-pw / 2 + 78, cy + 8, pw - 156, 2);
+    cy += 46;
+
+    // Paragraphs with Vox translucent neon-yellow highlighter sweep on exact target phrase!
+    ctx.textAlign = 'left';
+    ctx.font = `400 26px ${ZEM.FONT_SERIF}`;
+    const hlProg = ZEM.easeInOut(ZEM.prog(t, opts.hlT0 ?? 0.9, opts.hlDur ?? 1.8));
+    const hlIdx = opts.highlightIdx ?? 1;
+    const hlCol = opts.highlightColor || 'rgba(255, 224, 30, 0.72)';
+
+    (opts.paragraphs || []).forEach((para, pi) => {
+      const wLines = ZEM.wrapText(ctx, para, pw - 168);
+      wLines.forEach((ln, li) => {
+        if (pi === hlIdx && hlProg > 0.01) {
+          const lp = ZEM.clamp(hlProg * wLines.length - li, 0, 1);
+          const lw = ctx.measureText(ln).width;
+          if (lp > 0) {
+            ctx.fillStyle = hlCol;
+            ctx.fillRect(-pw / 2 + 76, cy - 26, (lw + 14) * lp, 34);
+          }
+        }
+        ctx.fillStyle = pi === hlIdx ? '#090D12' : '#475569';
+        ctx.fillText(ln, -pw / 2 + 82, cy);
+        cy += 38;
+      });
+      cy += 18;
+    });
+    ctx.restore();
+
+    // Shallow-DOF macro optical vignette (softens top & bottom edges like a real macro lens!)
+    const dof = ctx.createLinearGradient(0, 0, 0, H);
+    dof.addColorStop(0, 'rgba(6, 10, 16, 0.65)');
+    dof.addColorStop(0.18, 'rgba(6, 10, 16, 0.0)');
+    dof.addColorStop(0.82, 'rgba(6, 10, 16, 0.0)');
+    dof.addColorStop(1, 'rgba(6, 10, 16, 0.72)');
+    ctx.fillStyle = dof;
+    ctx.fillRect(0, 0, W, H);
+
+    if (opts.callout) {
+      ZEM.drawGlassPill(ctx, 84, H - 134, opts.callout.title, opts.callout.sub || '', {
+        accent: opts.callout.accent || '#F59E0B',
+        p: ZEM.prog(t, opts.callout.t0 ?? 2.2, 0.55),
+      });
+    }
+    ZEM.drawFilmGrain(ctx, t, 0.032);
+  },
+
+  /**
+   * 5. VOX — Progressive Data Chart Builder (NEVER dumps a static chart! Builds axes -> baseline -> curve/bars -> callouts!)
+   * Supports chartType: 'log_line' | 'multi_line' | 'hbar' | 'vbar'
+   */
+  drawVoxProgressiveChart(ctx, opts, t, dur = 7.0) {
+    const { W, H } = ZEM;
+    // Matte dark-editorial canvas (ColdFusion + Vox blend)
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 50, W * 0.5, H * 0.5, W * 0.72);
+    bg.addColorStop(0, '#101924');
+    bg.addColorStop(1, '#05090F');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Stage 1: Title & Source (0.0 -> 0.5s)
+    const hp = ZEM.easeOut(ZEM.prog(t, 0.05, 0.5));
+    ctx.save();
+    ctx.globalAlpha = hp;
+    ctx.textAlign = 'left';
+    if (opts.badge) {
+      ctx.font = `700 15px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = opts.accent || '#38BDF8';
+      ctx.fillText(opts.badge.toUpperCase(), 110, 74);
+    }
+    ctx.font = `800 40px ${ZEM.FONT_UI}`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(opts.title || 'PROGRESSIVE DATA VISUALIZATION', 110, 122);
+    if (opts.subtitle) {
+      ctx.font = `500 20px ${ZEM.FONT_UI}`;
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillText(opts.subtitle, 110, 156);
+    }
+    ctx.restore();
+
+    const type = opts.chartType || 'multi_line';
+    const x0 = opts.x0 ?? 220, y0 = 210, cw = opts.cw ?? 1540, ch = opts.ch ?? 670;
+    const x1 = x0 + cw, y1 = y0 + ch;
+
+    // Stage 2: Axes & Grid fade-in (0.2 -> 0.9s)
+    const axP = ZEM.easeOut(ZEM.prog(t, 0.2, 0.7));
+
+    if (type === 'hbar') {
+      const items = opts.items || []; // [{ label, value, display, color, highlight, t0 }]
+      const maxV = opts.maxVal || Math.max(...items.map((it) => it.value), 1);
+      const rowH = Math.min(72, ch / Math.max(1, items.length));
+      const barH = Math.min(44, rowH * 0.62);
+      const labelW = opts.labelW ?? 390;
+      const bx0 = x0 + labelW;
+      const bwMax = x1 - bx0 - 110;
+
+      // Vertical reference gridlines
+      ctx.save();
+      ctx.globalAlpha = axP;
+      ctx.font = `500 15px ${ZEM.FONT_MONO}`;
+      for (const tick of (opts.xTicks || [0, maxV * 0.25, maxV * 0.5, maxV * 0.75, maxV])) {
+        const tx = bx0 + (tick / maxV) * bwMax;
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(tx, y0); ctx.lineTo(tx, y1); ctx.stroke();
+        ctx.fillStyle = '#64748B'; ctx.textAlign = 'center';
+        ctx.fillText(`${Math.round(tick)}${opts.unit || ''}`, tx, y1 + 28);
+      }
+      ctx.restore();
+
+      // Bars grow sequentially
+      items.forEach((it, idx) => {
+        const bp = ZEM.easeOut(ZEM.prog(t, it.t0 ?? (0.55 + idx * 0.32), 0.75));
+        if (bp <= 0.01) return;
+        const ry = y0 + idx * rowH + (rowH - barH) / 2;
+        const bw = (it.value / maxV) * bwMax * bp;
+        const col = it.color || (it.highlight ? '#38BDF8' : '#475569');
+
+        ctx.save();
+        ctx.globalAlpha = ZEM.clamp(bp * 1.4, 0, 1);
+        ctx.textAlign = 'right';
+        ctx.font = it.highlight ? `700 20px ${ZEM.FONT_UI}` : `500 19px ${ZEM.FONT_UI}`;
+        ctx.fillStyle = it.highlight ? '#FFFFFF' : '#CBD5E1';
+        ctx.fillText(it.label, bx0 - 22, ry + barH * 0.68);
+
+        if (it.highlight) { ctx.shadowColor = col; ctx.shadowBlur = 18; }
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.roundRect(bx0, ry, Math.max(4, bw), barH, [2, 8, 8, 2]); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.textAlign = 'left';
+        ctx.font = `700 20px ${ZEM.FONT_MONO}`;
+        ctx.fillStyle = it.highlight ? '#FFFFFF' : '#94A3B8';
+        ctx.fillText(it.display || `${it.value}${opts.unit || ''}`, bx0 + bw + 14, ry + barH * 0.68);
+        ctx.restore();
+      });
+    } else if (type === 'vbar') {
+      const items = opts.items || []; // [{ label, value, subVal, display, color, highlight, hatched, t0 }]
+      const maxV = opts.maxVal || Math.max(...items.map((it) => it.value), 1);
+      const colW = cw / Math.max(1, items.length);
+      const barW = Math.min(110, colW * 0.56);
+
+      ctx.save();
+      ctx.globalAlpha = axP;
+      ctx.font = `500 15px ${ZEM.FONT_MONO}`;
+      for (const tick of (opts.yTicks || [0, maxV * 0.25, maxV * 0.5, maxV * 0.75, maxV])) {
+        const ty = y1 - (tick / maxV) * ch;
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, ty); ctx.lineTo(x1, ty); ctx.stroke();
+        ctx.fillStyle = '#64748B'; ctx.textAlign = 'right';
+        ctx.fillText(`${opts.prefix || ''}${tick}${opts.unit || ''}`, x0 - 16, ty + 5);
+      }
+      ctx.restore();
+
+      items.forEach((it, idx) => {
+        const bp = ZEM.easeOut(ZEM.prog(t, it.t0 ?? (0.55 + idx * 0.30), 0.75));
+        if (bp <= 0.01) return;
+        const cx = x0 + (idx + 0.5) * colW;
+        const bh = (it.value / maxV) * ch * bp;
+        const col = it.color || (it.highlight ? '#38BDF8' : '#334155');
+        ctx.save();
+        if (it.highlight) { ctx.shadowColor = col; ctx.shadowBlur = 20; }
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.roundRect(cx - barW / 2, y1 - bh, barW, Math.max(4, bh), [8, 8, 2, 2]); ctx.fill();
+        ctx.shadowBlur = 0;
+
+        if (it.hatched) {
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(cx - barW / 2, y1 - bh, barW, Math.max(4, bh), [8, 8, 2, 2]); ctx.clip();
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2;
+          for (let d = -bh; d < barW + bh; d += 14) {
+            ctx.beginPath(); ctx.moveTo(cx - barW / 2 + d, y1); ctx.lineTo(cx - barW / 2 + d + bh, y1 - bh); ctx.stroke();
+          }
+          ctx.restore();
+        }
+        ctx.textAlign = 'center';
+        ctx.font = `700 18px ${ZEM.FONT_MONO}`;
+        ctx.fillStyle = it.highlight ? '#FFFFFF' : '#CBD5E1';
+        ctx.fillText(it.display || `${opts.prefix || ''}${it.value}${opts.unit || ''}`, cx, y1 - bh - 12);
+        ctx.font = `600 17px ${ZEM.FONT_UI}`;
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(it.label, cx, y1 + 32);
+        ctx.restore();
+      });
+    } else {
+      // 'log_line' or 'multi_line' progressive line builder
+      const [xMin, xMax] = opts.xRange || [2012, 2026];
+      const [yMin, yMax] = opts.yRange || [0, 100];
+      const isLog = type === 'log_line';
+      const mapX = (v) => x0 + ((v - xMin) / Math.max(0.0001, xMax - xMin)) * cw;
+      const mapY = (v) => {
+        if (isLog) {
+          const lv = Math.log10(Math.max(1e-9, v));
+          const l0 = Math.log10(Math.max(1e-9, yMin));
+          const l1 = Math.log10(Math.max(1e-9, yMax));
+          return y1 - ((lv - l0) / Math.max(0.0001, l1 - l0)) * ch;
+        }
+        return y1 - ((v - yMin) / Math.max(0.0001, yMax - yMin)) * ch;
+      };
+
+      // Axes & horizontal grid
+      ctx.save();
+      ctx.globalAlpha = axP;
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+
+      ctx.font = `500 16px ${ZEM.FONT_MONO}`;
+      for (const ytk of (opts.yTicks || [])) {
+        const val = typeof ytk === 'object' ? ytk.v : ytk;
+        const lbl = typeof ytk === 'object' ? ytk.label : `${opts.prefix || ''}${ytk}${opts.unit || ''}`;
+        const py = mapY(val);
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x1, py); ctx.stroke();
+        ctx.fillStyle = '#7E95AA'; ctx.textAlign = 'right';
+        ctx.fillText(lbl, x0 - 16, py + 5);
+      }
+      for (const xtk of (opts.xTicks || [])) {
+        const val = typeof xtk === 'object' ? xtk.v : xtk;
+        const lbl = typeof xtk === 'object' ? xtk.label : String(xtk);
+        const px = mapX(val);
+        ctx.fillStyle = '#7E95AA'; ctx.textAlign = 'center';
+        ctx.fillText(lbl, px, y1 + 34);
+      }
+      ctx.restore();
+
+      // Optional horizontal threshold line (e.g. "16h Reliability Ceiling" or "All of France: 451 TWh")
+      if (opts.threshold) {
+        const tp = ZEM.easeOut(ZEM.prog(t, opts.threshold.t0 ?? 1.8, 0.7));
+        if (tp > 0.01) {
+          const ty = mapY(opts.threshold.y);
+          ctx.save();
+          ctx.globalAlpha = tp;
+          ctx.setLineDash([10, 8]);
+          ctx.strokeStyle = opts.threshold.color || '#EF4444';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(x0, ty); ctx.lineTo(ZEM.lerp(x0, x1, tp), ty); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = `700 17px ${ZEM.FONT_MONO}`;
+          ctx.fillStyle = opts.threshold.color || '#EF4444';
+          ctx.textAlign = 'left';
+          ctx.fillText(opts.threshold.label, x0 + 16, ty - 10);
+          ctx.restore();
+        }
+      }
+
+      // Draw each series progressively
+      for (const ser of (opts.series || [])) {
+        const sp = ZEM.easeInOut(ZEM.prog(t, ser.t0 ?? 0.7, ser.dur ?? 2.4));
+        const pts = ser.points || [];
+        if (pts.length < 2 || sp <= 0.01) continue;
+        const col = ser.color || '#38BDF8';
+
+        ctx.save();
+        if (ser.dashed) ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = ser.width || 4.5;
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.shadowColor = col; ctx.shadowBlur = ser.dashed ? 0 : 16;
+
+        const maxIdx = sp * (pts.length - 1);
+        const lo = Math.floor(maxIdx), hi = Math.min(pts.length - 1, lo + 1), frac = maxIdx - lo;
+        ctx.beginPath();
+        for (let i = 0; i <= lo; i++) {
+          const px = mapX(pts[i][0]), py = mapY(pts[i][1]);
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        const lx = mapX(ZEM.lerp(pts[lo][0], pts[hi][0], frac));
+        const ly = mapY(ZEM.lerp(pts[lo][1], pts[hi][1], frac));
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.setLineDash([]);
+
+        // Leading glowing dot
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(lx, ly, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+
+        // Point annotations
+        for (let i = 0; i <= lo; i++) {
+          const pMeta = pts[i][2];
+          if (!pMeta) continue;
+          const px = mapX(pts[i][0]), py = mapY(pts[i][1]);
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.font = `700 18px ${ZEM.FONT_UI}`;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = pMeta.align || 'left';
+          ctx.fillText(pMeta.label, px + (pMeta.dx ?? 14), py + (pMeta.dy ?? -14));
+          if (pMeta.sub) {
+            ctx.font = `600 14px ${ZEM.FONT_MONO}`;
+            ctx.fillStyle = col;
+            ctx.fillText(pMeta.sub, px + (pMeta.dx ?? 14), py + (pMeta.dy ?? -14) + 20);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Stage 4: Key insight / caveat floating pill
+    if (opts.callout) {
+      ZEM.drawGlassPill(ctx, opts.callout.x ?? 110, opts.callout.y ?? (H - 134), opts.callout.title, opts.callout.sub || '', {
+        accent: opts.callout.accent || '#F59E0B',
+        p: ZEM.prog(t, opts.callout.t0 ?? 3.6, 0.55),
+      });
+    }
+    if (opts.source) {
+      ctx.save();
+      ctx.font = `500 14px ${ZEM.FONT_MONO}`;
+      ctx.fillStyle = 'rgba(148,163,184,0.55)';
+      ctx.textAlign = 'right';
+      ctx.fillText(`SOURCE: ${opts.source}`, W - 110, H - 38);
+      ctx.restore();
+    }
+    ZEM.drawFilmGrain(ctx, t, 0.032);
+  },
+
+  /**
+   * 6. JOHNNY HARRIS — Floating Cutout / Lab Profile Stage with Tactile Grain & Beat-Synced Pops
+   * opts: { title, kicker, cards: [{ img, name, role, stat, accent, x, y, w, h, rot, t0 }], links: [[i,j,label]] }
+   */
+  drawJohnnyHarrisCutoutStage(ctx, opts, t, dur = 7.0) {
+    const { W, H } = ZEM;
+    // Tactile dark charcoal paper-grain backdrop
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.5, W * 0.72);
+    bg.addColorStop(0, '#141B24');
+    bg.addColorStop(1, '#070A0F');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle topo/paper hairline grid
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+
+    if (opts.title) ZEM.drawHeader(ctx, opts.title, opts.subtitle || '', opts.kicker || '', ZEM.prog(t, 0.05, 0.45));
+
+    const cards = opts.cards || [];
+
+    // Dashed editorial connector lines between floating cutouts
+    for (const lnk of (opts.links || [])) {
+      const a = cards[lnk[0]], b = cards[lnk[1]];
+      if (!a || !b) continue;
+      const lp = ZEM.easeInOut(ZEM.prog(t, lnk[3] ?? 1.4, 0.65));
+      if (lp <= 0.01) continue;
+      ctx.save();
+      ctx.strokeStyle = lnk[4] || 'rgba(245, 197, 66, 0.65)';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(ZEM.lerp(a.x, b.x, lp), ZEM.lerp(a.y, b.y, lp));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (lnk[2] && lp > 0.75) {
+        ctx.font = `700 16px ${ZEM.FONT_MONO}`;
+        ctx.fillStyle = '#F5C542';
+        ctx.textAlign = 'center';
+        ctx.fillText(lnk[2], (a.x + b.x) / 2, (a.y + b.y) / 2 - 12);
+      }
+      ctx.restore();
+    }
+
+    // Floating layered cards with soft drop shadows & beat-synced spring pops!
+    cards.forEach((c, i) => {
+      const sp = ZEM.spring(ZEM.prog(t, c.t0 ?? (0.3 + i * 0.55), 0.48));
+      if (sp <= 0.01) return;
+      const cw = c.w || 350, ch = c.h || 430;
+      const bob = Math.sin(t * 1.4 + i * 1.8) * 5;
+      const col = c.accent || '#38BDF8';
+
+      ctx.save();
+      ctx.translate(c.x, c.y + bob);
+      ctx.rotate(((c.rot ?? (i % 2 === 0 ? -1.4 : 1.4)) * Math.PI) / 180);
+      const sc = 0.72 + 0.28 * ZEM.clamp(sp, 0, 1.06);
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = ZEM.clamp(sp, 0, 1);
+
+      // Deep realistic floating drop shadow
+      ctx.shadowColor = 'rgba(0,0,0,0.78)';
+      ctx.shadowBlur = 46;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 26;
+      ctx.fillStyle = '#0D1520';
+      ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 14); ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+      // Top image cutout window
+      const imgH = ch - 134;
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(-cw / 2 + 8, -ch / 2 + 8, cw - 16, imgH, 10); ctx.clip();
+      if (c.img && c.img.complete && c.img.naturalWidth > 0) {
+        ZEM._drawCover(ctx, c.img, -cw / 2 + 8, -ch / 2 + 8, cw - 16, imgH, 1.04 + 0.04 * (t / dur));
+      } else {
+        const g = ctx.createLinearGradient(-cw / 2, -ch / 2, cw / 2, imgH);
+        g.addColorStop(0, '#162436'); g.addColorStop(1, '#091018');
+        ctx.fillStyle = g; ctx.fillRect(-cw / 2 + 8, -ch / 2 + 8, cw - 16, imgH);
+        ctx.font = `800 54px ${ZEM.FONT_UI}`; ctx.fillStyle = col; ctx.textAlign = 'center';
+        ctx.fillText(c.monogram || c.name.slice(0, 2).toUpperCase(), 0, -ch / 2 + imgH * 0.56);
+      }
+      ctx.restore();
+
+      // Tactile crisp card rim + colored tag bar
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 14); ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.fillRect(-cw / 2 + 18, -ch / 2 + imgH + 22, 46, 4);
+
+      ctx.textAlign = 'left';
+      ctx.font = `800 26px ${ZEM.FONT_UI}`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(c.name, -cw / 2 + 18, -ch / 2 + imgH + 56);
+
+      if (c.role) {
+        ctx.font = `500 16px ${ZEM.FONT_UI}`;
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(c.role, -cw / 2 + 18, -ch / 2 + imgH + 82);
+      }
+      if (c.stat) {
+        ctx.font = `700 18px ${ZEM.FONT_MONO}`;
+        ctx.fillStyle = col;
+        ctx.fillText(c.stat, -cw / 2 + 18, ch / 2 - 18);
+      }
+      ctx.restore();
+    });
+
+    ZEM.drawFilmGrain(ctx, t, 0.048);
+  },
+
+  /**
+   * 7. MAGNATESMEDIA — True Multi-Plane 2.5D Photo Parallax + Atmospheric Mist + Kinetic Hook Headline
+   * layers: { bgImg, fgImg (optional transparent PNG or inset hero plate) }
+   */
+  drawMagnatesParallax25D(ctx, layers, opts, t, dur = 6.0) {
+    const { W, H } = ZEM;
+    const f = ZEM.clamp(t / Math.max(0.1, dur));
+    const bgZ = ZEM.lerp(opts.bgZ0 ?? 1.02, opts.bgZ1 ?? 1.12, f);
+    const fgZ = ZEM.lerp(opts.fgZ0 ?? 1.04, opts.fgZ1 ?? 1.24, f);
+    const bgX = ZEM.lerp(opts.bgDx0 ?? 0, opts.bgDx1 ?? -18, f);
+    const fgX = ZEM.lerp(opts.fgDx0 ?? 0, opts.fgDx1 ?? 36, f);
+
+    ctx.fillStyle = '#04060A';
+    ctx.fillRect(0, 0, W, H);
+
+    // Back plane (slow movement + subtle atmospheric depth blur)
+    if (layers.bgImg && layers.bgImg.complete && layers.bgImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.filter = opts.bgBlur ? `blur(${opts.bgBlur}px) brightness(0.68)` : 'brightness(0.76) contrast(1.08)';
+      ctx.translate(bgX, 0);
+      ZEM._drawCover(ctx, layers.bgImg, 0, 0, W, H, bgZ);
+      ctx.filter = 'none';
+      ctx.restore();
+    }
+
+    // Midground drifting atmospheric mist / embers
+    ZEM._drawDustMotes(ctx, t, 55, opts.emberColor || 'rgba(245, 180, 66, 0.34)');
+
+    // Foreground plane moving at 2.2x differential parallax speed!
+    if (layers.fgImg && layers.fgImg.complete && layers.fgImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.translate(fgX, ZEM.lerp(12, -16, f));
+      if (opts.fgFramed) {
+        const fw = opts.fgW || 920, fh = opts.fgH || 540;
+        const fx = (opts.fgX ?? W * 0.5) - fw / 2, fy = (opts.fgY ?? H * 0.46) - fh / 2;
+        ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22;
+        ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 12); ctx.fillStyle = '#000'; ctx.fill();
+        ctx.shadowBlur = 0; ctx.clip();
+        ZEM._drawCover(ctx, layers.fgImg, fx, fy, fw, fh, fgZ);
+      } else {
+        ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 40;
+        ZEM._drawCover(ctx, layers.fgImg, 0, 0, W, H, fgZ);
+      }
+      ctx.restore();
+    }
+
+    // Cinema bottom gradient scrim + MagnatesMedia bold kinetic hook stat
+    const scrim = ctx.createLinearGradient(0, H * 0.45, 0, H);
+    scrim.addColorStop(0, 'rgba(4,6,10,0)');
+    scrim.addColorStop(1, 'rgba(4,6,10,0.88)');
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, H * 0.45, W, H * 0.55);
+
+    if (opts.headline) {
+      const hp = ZEM.easeOut(ZEM.prog(t, opts.headlineT0 ?? 0.35, 0.55));
+      ctx.save();
+      ctx.globalAlpha = hp;
+      ctx.textAlign = 'center';
+      if (opts.kicker) {
+        ctx.font = `700 18px ${ZEM.FONT_MONO}`;
+        ctx.fillStyle = opts.accent || '#F59E0B';
+        ZEM._drawSpacedText(ctx, opts.kicker.toUpperCase(), W / 2, H - 170 + (1 - hp) * 16, 6, 'center');
+      }
+      ctx.font = `800 62px ${ZEM.FONT_UI}`;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 24;
+      ctx.fillText(opts.headline, W / 2, H - 104 + (1 - hp) * 18);
+      if (opts.sub) {
+        ctx.font = `500 24px ${ZEM.FONT_UI}`;
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillText(opts.sub, W / 2, H - 60 + (1 - hp) * 12);
+      }
+      ctx.restore();
+    }
+    ZEM.drawFilmGrain(ctx, t, 0.042);
+  },
+
+  /**
+   * 8. WELCH LABS — Dark-Canvas Visual Intuition Engine ('gpu_parallel' | 'self_attention' | 'jagged_frontier')
+   */
+  drawWelchLabsExplainer(ctx, mode, opts, t, dur = 8.0) {
+    const { W, H } = ZEM;
+    ctx.fillStyle = '#04060A';
+    ctx.fillRect(0, 0, W, H);
+    const rg = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, W * 0.65);
+    rg.addColorStop(0, 'rgba(30, 58, 108, 0.22)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    if (opts.title) ZEM.drawHeader(ctx, opts.title, opts.subtitle || '', opts.badge || 'TECHNICAL INTUITION', ZEM.prog(t, 0.05, 0.45));
+
+    if (mode === 'gpu_parallel') {
+      // Left: Serial CPU (4 cores processing sequentially one-by-one) vs Right: Parallel GPU (256 glowing tensor cores firing in unison!)
+      const leftX = 140, rightX = 880, topY = 270;
+
+      // CPU Panel
+      ctx.save();
+      ctx.fillStyle = 'rgba(13, 20, 30, 0.86)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(leftX, topY, 580, 590, 14); ctx.fill(); ctx.stroke();
+      ctx.font = `700 22px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'left';
+      ctx.fillText('CPU // SERIAL EXECUTION', leftX + 28, topY + 46);
+      ctx.font = `500 16px ${ZEM.FONT_UI}`; ctx.fillStyle = '#64748B';
+      ctx.fillText('Few complex cores • One step after another', leftX + 28, topY + 74);
+
+      const cpuStep = Math.floor(t * 2.4) % 4;
+      for (let i = 0; i < 4; i++) {
+        const bx = leftX + 48 + (i % 2) * 255, by = topY + 130 + Math.floor(i / 2) * 190;
+        const active = i === cpuStep;
+        ctx.fillStyle = active ? 'rgba(245, 158, 11, 0.22)' : 'rgba(30, 41, 59, 0.65)';
+        ctx.strokeStyle = active ? '#F59E0B' : 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = active ? 2.8 : 1.4;
+        ctx.beginPath(); ctx.roundRect(bx, by, 225, 155, 10); ctx.fill(); ctx.stroke();
+        ctx.font = `700 20px ${ZEM.FONT_MONO}`; ctx.fillStyle = active ? '#F59E0B' : '#475569';
+        ctx.textAlign = 'center';
+        ctx.fillText(`CORE 0${i + 1}`, bx + 112, by + 76);
+        ctx.font = `500 14px ${ZEM.FONT_MONO}`;
+        ctx.fillText(active ? 'COMPUTING...' : 'WAITING', bx + 112, by + 104);
+      }
+      const cpuOps = Math.floor(t * 4);
+      ctx.textAlign = 'left'; ctx.font = `700 20px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#F59E0B';
+      ctx.fillText(`OPERATIONS DONE: ${cpuOps}`, leftX + 28, topY + 556);
+      ctx.restore();
+
+      // GPU Panel
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 20, 34, 0.90)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(rightX, topY, 900, 590, 14); ctx.fill(); ctx.stroke();
+      ctx.font = `700 22px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#38BDF8'; ctx.textAlign = 'left';
+      ctx.fillText('NVIDIA GPU // MASSIVE PARALLEL MATRIX', rightX + 28, topY + 46);
+      ctx.font = `500 16px ${ZEM.FONT_UI}`; ctx.fillStyle = '#93C5FD';
+      ctx.fillText('Thousands of simple cores multiplying neural weights simultaneously', rightX + 28, topY + 74);
+
+      const cols = 24, rows = 12, pad = 6;
+      const gx0 = rightX + 32, gy0 = topY + 106;
+      const cellW = (900 - 64 - (cols - 1) * pad) / cols;
+      const cellH = (400 - (rows - 1) * pad) / rows;
+      const wave = ZEM.prog(t, 0.8, 1.4);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cx = gx0 + c * (cellW + pad), cy = gy0 + r * (cellH + pad);
+          const pulse = 0.55 + 0.45 * Math.sin(t * 6.0 - (c * 0.25 + r * 0.35));
+          const lit = wave > 0.05 ? ZEM.clamp(wave * 1.6 - (c / cols) * 0.4, 0, 1) : 0;
+          ctx.fillStyle = lit > 0.1
+            ? `rgba(56, 189, 248, ${(0.22 + 0.72 * pulse * lit).toFixed(2)})`
+            : 'rgba(30, 41, 59, 0.5)';
+          ctx.fillRect(cx, cy, cellW, cellH);
+        }
+      }
+      const gpuOps = Math.floor(Math.max(0, t - 0.6) * 288 * 14);
+      ctx.textAlign = 'left'; ctx.font = `700 22px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#38BDF8';
+      ctx.fillText(`PARALLEL MATRIX OPS: ${gpuOps.toLocaleString()}`, rightX + 28, topY + 556);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#2DD4BF';
+      ctx.fillText('ALEXNET 2012: 2× GTX 580 • ERROR 26.2% → 15.3%', rightX + 872, topY + 556);
+      ctx.restore();
+    } else if (mode === 'self_attention') {
+      // Welch Labs Self-Attention: All tokens attending to every other token simultaneously vs sequential bottleneck!
+      const tokens = opts.tokens || ['The', 'machine', 'that', 'read', 'every', 'book', 'solved', 'it'];
+      const n = tokens.length;
+      const startX = 190, endX = W - 190, tokY = 670;
+      const xs = tokens.map((_, i) => ZEM.lerp(startX, endX, i / Math.max(1, n - 1)));
+
+      // Top lane: Legacy sequential RNN bottleneck (0.3 -> 2.4s)
+      const rnnP = ZEM.easeOut(ZEM.prog(t, 0.25, 1.8));
+      ctx.save();
+      ctx.globalAlpha = rnnP * ZEM.lerp(1.0, 0.32, ZEM.prog(t, 2.8, 0.8));
+      ctx.font = `700 18px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'left';
+      ctx.fillText('PRE-2017 RECURRENT MODELS (RNN) — ONE WORD AT A TIME (CANNOT PARALLELIZE)', 140, 276);
+      for (let i = 0; i < n; i++) {
+        const ax = xs[i], ay = 340;
+        const active = Math.floor(t * 2.2) % n === i;
+        ctx.fillStyle = active ? 'rgba(239,68,68,0.28)' : 'rgba(20,28,40,0.85)';
+        ctx.strokeStyle = active ? '#EF4444' : 'rgba(148,163,184,0.32)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(ax - 62, ay - 24, 124, 48, 8); ctx.fill(); ctx.stroke();
+        ctx.font = `600 20px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#E2E8F0'; ctx.textAlign = 'center';
+        ctx.fillText(tokens[i], ax, ay + 7);
+        if (i < n - 1) {
+          ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ax + 66, ay); ctx.lineTo(xs[i + 1] - 66, ay); ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Bottom hero: 2017 Transformer Parallel Self-Attention glowing Bezier web!
+      const tfP = ZEM.easeOut(ZEM.prog(t, 1.8, 1.4));
+      if (tfP > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = tfP;
+        ctx.font = `700 20px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#38BDF8'; ctx.textAlign = 'left';
+        ctx.fillText('2017 TRANSFORMER — PARALLEL SELF-ATTENTION (EVERY TOKEN SEES EVERY TOKEN AT ONCE)', 140, 476);
+
+        // Glowing weighted self-attention arcs above the tokens
+        const focusIdx = opts.focusIdx ?? (n - 1);
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const isHero = (j === focusIdx && (i === 1 || i === 5 || i === 6)) || (i === 1 && j === 6);
+            const ap = ZEM.easeInOut(ZEM.prog(t, 2.2 + (i + j) * 0.06, 0.9));
+            if (ap <= 0.01) continue;
+            const dist = Math.abs(xs[j] - xs[i]);
+            const arcH = 55 + dist * 0.24;
+            const mx = (xs[i] + xs[j]) / 2, my = tokY - 30 - arcH;
+            ctx.beginPath();
+            ctx.moveTo(xs[i], tokY - 30);
+            ctx.quadraticCurveTo(mx, my, xs[j], tokY - 30);
+            ctx.strokeStyle = isHero ? '#F59E0B' : 'rgba(56, 189, 248, 0.28)';
+            ctx.lineWidth = isHero ? 4.0 : 1.4;
+            if (isHero) { ctx.shadowColor = '#F59E0B'; ctx.shadowBlur = 16; } else { ctx.shadowBlur = 0; }
+            ctx.stroke();
+          }
+        }
+        ctx.shadowBlur = 0;
+
+        // Token cards + numerical embedding strips underneath (Welch Labs 00:63!)
+        tokens.forEach((tok, i) => {
+          const ax = xs[i];
+          const isKey = i === 1 || i === 6 || i === n - 1;
+          ctx.fillStyle = isKey ? 'rgba(245, 158, 11, 0.18)' : 'rgba(14, 24, 38, 0.92)';
+          ctx.strokeStyle = isKey ? '#F59E0B' : '#38BDF8';
+          ctx.lineWidth = isKey ? 2.6 : 1.8;
+          ctx.beginPath(); ctx.roundRect(ax - 66, tokY - 28, 132, 56, 10); ctx.fill(); ctx.stroke();
+          ctx.font = `700 22px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
+          ctx.fillText(tok, ax, tokY + 8);
+
+          // Subtle numeric vector embedding readout underneath each token
+          const embP = ZEM.easeOut(ZEM.prog(t, 2.6 + i * 0.08, 0.5));
+          if (embP > 0.05) {
+            ctx.globalAlpha = tfP * embP * 0.72;
+            ctx.font = `500 13px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#7DD3FC';
+            const v1 = (Math.sin(i * 3.1 + 1) * 0.9).toFixed(2);
+            const v2 = (Math.cos(i * 2.4 + 2) * 0.9).toFixed(2);
+            ctx.fillText(`[${v1}, ${v2}]`, ax, tokY + 52);
+            ctx.globalAlpha = tfP;
+          }
+        });
+
+        // Formula pill bottom center
+        ZEM.drawGlassPill(ctx, W / 2, H - 140, 'Attention(Q, K, V) = softmax( QKᵀ / √dₖ ) · V', 'Unlocked parallel training across giant GPU clusters • Trained in 2017 for ~$670–$900', {
+          align: 'center', accent: '#38BDF8', p: ZEM.prog(t, 3.4, 0.6), maxWidth: 960,
+        });
+        ctx.restore();
+      }
+    } else if (mode === 'jagged_frontier') {
+      // Polar Radar Web comparing Frontier AI vs Human Baseline (IMO Gold 96.5% vs Analog Clock 50.6% vs Home Robot 12%)
+      const cx = W * 0.5, cy = H * 0.57, R = 330;
+      const axes = opts.axes || [
+        { label: 'PhD Science (GPQA)', ai: 96.5, human: 69.7 },
+        { label: 'Frontier Coding', ai: 95.0, human: 85.0 },
+        { label: 'Humanity’s Last Exam', ai: 74.3, human: 85.0 },
+        { label: 'Computer Use (OSWorld)', ai: 72.6, human: 95.0 },
+        { label: 'Analog Clock Reading', ai: 50.6, human: 90.1 },
+        { label: 'Household Robots', ai: 12.0, human: 98.0 },
+        { label: 'Open Erdős Math', ai: 10.0, human: 40.0 },
+      ];
+      const n = axes.length;
+      const gP = ZEM.easeOut(ZEM.prog(t, 0.2, 0.7));
+
+      // Concentric web rings
+      ctx.save();
+      ctx.globalAlpha = gP;
+      for (const frac of [0.25, 0.5, 0.75, 1.0]) {
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, R * frac, 0, Math.PI * 2); ctx.stroke();
+      }
+      axes.forEach((ax, i) => {
+        const ang = -Math.PI / 2 + (i / n) * Math.PI * 2;
+        const ex = cx + Math.cos(ang) * R, ey = cy + Math.sin(ang) * R;
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+        const lx = cx + Math.cos(ang) * (R + 46), ly = cy + Math.sin(ang) * (R + 34);
+        ctx.font = `700 18px ${ZEM.FONT_UI}`; ctx.fillStyle = '#E2E8F0';
+        ctx.textAlign = Math.cos(ang) > 0.2 ? 'left' : (Math.cos(ang) < -0.2 ? 'right' : 'center');
+        ctx.fillText(ax.label, lx, ly);
+      });
+      ctx.restore();
+
+      // Human polygon (dashed teal)
+      const hP = ZEM.easeInOut(ZEM.prog(t, 0.9, 1.2));
+      if (hP > 0.01) {
+        ctx.save();
+        ctx.beginPath();
+        axes.forEach((ax, i) => {
+          const ang = -Math.PI / 2 + (i / n) * Math.PI * 2;
+          const r = (ax.human / 100) * R * hP;
+          const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(45, 212, 191, 0.10)'; ctx.fill();
+        ctx.setLineDash([8, 6]); ctx.strokeStyle = '#2DD4BF'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.restore();
+      }
+
+      // Jagged AI Frontier polygon (glowing electric blue + amber/red drops)
+      const aP = ZEM.easeInOut(ZEM.prog(t, 2.0, 1.5));
+      if (aP > 0.01) {
+        ctx.save();
+        ctx.beginPath();
+        axes.forEach((ax, i) => {
+          const ang = -Math.PI / 2 + (i / n) * Math.PI * 2;
+          const r = (ax.ai / 100) * R * aP;
+          const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.24)'; ctx.fill();
+        ctx.shadowColor = '#38BDF8'; ctx.shadowBlur = 18;
+        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3.8; ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        axes.forEach((ax, i) => {
+          const ang = -Math.PI / 2 + (i / n) * Math.PI * 2;
+          const r = (ax.ai / 100) * R * aP;
+          const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+          const weak = ax.ai < 55;
+          ctx.fillStyle = weak ? '#EF4444' : '#38BDF8';
+          ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+          if (aP > 0.7) {
+            ctx.font = `700 16px ${ZEM.FONT_MONO}`;
+            ctx.fillStyle = weak ? '#FCA5A5' : '#BAE6FD';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${ax.ai}%`, px, py - 14);
+          }
+        });
+        ctx.restore();
+      }
+
+      // Legend pill
+      ZEM.drawGlassPill(ctx, 100, H - 130, 'BLUE = FRONTIER AI (2026)  •  TEAL DASHED = HUMAN BASELINE', 'Gold medals in olympiad math — yet 50.6% on analog clocks & 12% on household tasks', {
+        accent: '#EF4444', p: ZEM.prog(t, 3.2, 0.6), maxWidth: 880,
+      });
+    }
+    ZEM.drawFilmGrain(ctx, t, 0.032);
+  },
+
+  /**
+   * 9. NULL POINT — Signature Channel Brand Stinger (matches channel_branding/banner.jpeg & logo.jpeg!)
+   * Crisp white circle + 45° diagonal slash + glowing amber center vertex + precision coordinate crosshairs.
+   */
+  drawNullPointStinger(ctx, t, opts = {}) {
+    const { W, H } = ZEM;
+    const dur = opts.dur || 2.2;
+    const bg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.65);
+    bg.addColorStop(0, '#0E151D');
+    bg.addColorStop(0.55, '#070B0F');
+    bg.addColorStop(1, '#030507');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle precision coordinate crosshairs (matching banner.jpeg!)
+    const gridA = ZEM.easeOut(ZEM.prog(t, 0.05, 0.5)) * (1 - ZEM.prog(t, dur - 0.35, 0.35));
+    ctx.save();
+    ctx.globalAlpha = gridA * 0.28;
+    ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.2;
+    const marks = [[480, 320, '0.00°'], [1440, 320, 'x:00.0'], [480, 760, 'y:00.0'], [1440, 760, '45°']];
+    for (const [mx, my, lbl] of marks) {
+      ctx.beginPath(); ctx.moveTo(mx - 14, my); ctx.lineTo(mx + 14, my); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx, my - 14); ctx.lineTo(mx, my + 14); ctx.stroke();
+      ctx.font = `500 15px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'left';
+      ctx.fillText(lbl, mx + 12, my - 8);
+    }
+    ctx.restore();
+
+    const fadeOut = 1 - ZEM.prog(t, dur - 0.35, 0.35);
+    const circP = ZEM.easeOut(ZEM.prog(t, 0.06, 0.52));
+    const slashP = ZEM.easeOut(ZEM.prog(t, 0.26, 0.38));
+    const dotP = ZEM.spring(ZEM.prog(t, 0.44, 0.40));
+    const textP = ZEM.easeOut(ZEM.prog(t, 0.38, 0.48));
+
+    ctx.save();
+    ctx.globalAlpha = ZEM.clamp(fadeOut, 0, 1);
+
+    // Emblem left-of-wordmark (exact banner composition!)
+    const ex = W / 2 - 330, ey = H / 2 - 12, R = 52;
+    ctx.save();
+    ctx.translate(ex, ey);
+    // Circle draw-on
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 8.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, -Math.PI * 0.75, -Math.PI * 0.75 + Math.PI * 2 * circP);
+    ctx.stroke();
+
+    // 45° diagonal slash draw-on
+    if (slashP > 0.01) {
+      const L = R * 1.38;
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.707 * slashP, L * 0.707 * slashP);
+      ctx.lineTo(L * 0.707 * slashP, -L * 0.707 * slashP);
+      ctx.stroke();
+    }
+
+    // Glowing amber NULL POINT center vertex
+    if (dotP > 0.01) {
+      const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 42 * ZEM.clamp(dotP, 0, 1));
+      halo.addColorStop(0, 'rgba(245, 158, 11, 0.75)');
+      halo.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath(); ctx.arc(0, 0, 9.5 * ZEM.clamp(dotP, 0, 1.15), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Wide-tracked NULL POINT wordmark + subtitle
+    ctx.globalAlpha = textP * ZEM.clamp(fadeOut, 0, 1);
+    ctx.font = `800 68px ${ZEM.FONT_UI}`;
+    ctx.fillStyle = '#FFFFFF';
+    ZEM._drawSpacedText(ctx, opts.brandName || 'NULL POINT', W / 2 + 54, H / 2 + 4 + (1 - textP) * 14, 16, 'center');
+
+    ctx.font = `500 21px ${ZEM.FONT_MONO}`;
+    ctx.fillStyle = '#94A3B8';
+    ZEM._drawSpacedText(ctx, opts.tagline || 'DOCUMENTARIES ON AI & TECHNOLOGY', W / 2 + 12, H / 2 + 64 + (1 - textP) * 10, 4, 'center');
+    ctx.restore();
+    ZEM.drawFilmGrain(ctx, t, 0.03);
   },
 };

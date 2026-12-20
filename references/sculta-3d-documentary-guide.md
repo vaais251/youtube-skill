@@ -1,42 +1,41 @@
-# `Sculta` (`v0.4.7`) + Three.js `v2.0` Architectural Maquette 3D Cookbook
+# `Sculta` (`v0.4.7`) + Three.js `v3.0` Cinema Dark-Tech 3D Cookbook (Zero Toy Blocks!)
 
-Upgraded in Session 002 after auditing Dec 2026 `1M+` breakouts (`Maldives` & `Craziest Roads`) against Episode 01's blocky dark-grid renders.
-
----
-
-## 1. Why `v2.0` 3D Looks Like Blender Studio Cinema (On Zero-GPU CPU!)
-Episode 01's 3D looked flat and blocky because `sculta_stage.html v1.0` had **no shadow maps, no environment reflections, no animated mechanisms, and bulky Impact labels on an empty dark grid**.
-
-`sculta_stage.html v2.0` transforms the exact same fast `20ms` Sculta `.glb` geometry into Blender-grade architectural maquettes by enabling:
-1. **Real Soft Shadows (`PCFSoftShadowMap`, 2048×2048)** onto a matte studio ground or seabed plane.
-2. **Procedural Studio PMREM Environment Map:** Instant realistic studio reflections on glass, water, steel, and concrete — zero external HDRIs, zero GPU required.
-3. **4 Cinematic Studio Presets (`shot.bg`):**
-   - `"architectural_maquette"` *(Default for bridges, interchanges, towers, cities)*: Warm daylight sky + matte sand/stone floor + optional procedural `city_blocks: { count: 75, r_min: 5, r_max: 15 }` urban context!
-   - `"ocean_diorama"` *(Islands, coastlines, dams, ports, subsea tunnels)*: Bright ocean horizon + seabed + live undulating translucent `water` plane!
-   - `"dark_lab"` *(Physics beakers, chemical/thermal/mechanical cutaways)*: Deep slate-navy studio + semi-glossy tabletop + dramatic cyan/amber rim lighting!
-   - `"obsidian_cad"` *(Deep underground strata / precision engineering CAD)*: Refined dark technical stage with soft shadows + subtle floor grid + thin edge lines.
-4. **Live Mechanism Animations (`shot.animations`, `shot.water`, `shot.clip_reveal`):**
-   - **Never render frozen statues!** Every 3D shot must animate the mechanism:
-     - `water: { y0: 0.35, y1: 1.45, color: 0x36c2ce, opacity: 0.74, wave_amp: 0.04 }` — rises/falls with organic ripples!
-     - `clip_reveal: { axis: "y", from: 0.0, to: 8.5, t0: 0.4, dur: 3.5 }` — live cutaway cross-section sweep!
-     - `animations: [{ part: "level2", type: "layer_build", axis: "slide_up", dist: 2.0, t0: 1.0, dur: 1.1 }]` — builds complex structures layer-by-layer (just like Spaghetti Junction & Nanpu Bridge!).
-     - `type: "move"` (`delta: [x,y,z]`), `type: "rotate"` (`delta_deg: [0,360,0]`), `type: "pulse_emissive"` (glowing crimson stress zone).
-5. **3D-World-Space Projected Minimalist Callouts:**
-   - Pass `"world": [wx, wy, wz]` on any callout to lock its leader pin to an exact 3D point as the camera orbits, and set `"minimal": true` for sleek bare architectural labels (`559 CONCRETE PILLARS`, `13 STOREYS`, `TOP LEVEL: 90 FT`).
+Overhauled in **Session 003 (2026-12-20)** after auditing Episode 02's pastel clay 3D dioramas (`03:27`, `06:28`, `08:37`) against **ColdFusion** (`nVtb2vNUOdU`), **Welch Labs** (`UZDiGooFs54`), **LEMMiNO** (`I2O7blSSzpI`), **Johnny Harris** (`k_zz3239DA0`), and **MagnatesMedia** (`dsDcQmJHwQc`).
 
 ---
 
-## 2. The "One Hero Diorama, 6+ Variations" Rule
-Just like Zem TV's Maldives episode reused ONE cohesive coral-island 3D model across 11 scenes (rising water, freshwater lens, wave attenuation, eroding shoreline, seawall corrosion, floating city, twilight mood), design **1 flagship `.sculta` hero model** per episode with clean, logical named parts (`terrain`, `seabed`, `structure_core`, `level_1`, `level_2`, `water_layer`, `danger_zone`), then shoot **multiple distinct camera angles & animation states** from it!
+## 1. THE NON-NEGOTIABLE "ZERO CHILDISH TOY BLOCKS" LAW
+> **NEVER** model cities, neighborhoods, coastlines, buildings, trees, or human environments out of primitive untextured `Sculta` boxes (`box(...)` skyscrapers + orange slab roofs)! On camera, flat pastel low-poly blocks instantly look childish next to real 1080p footage and Google Flow cinema.
+
+**Use the Right Visual Engine for Each Subject:**
+| Subject Type | BANNED | REQUIRED (`v3.0`) |
+|---|---|---|
+| Cities, coastlines, factories, data center exteriors, people, historical rooms | Primitive Sculta box dioramas | **Google Flow (`Veo 3.1`)**, **MagnatesMedia 2.5D Photo Parallax**, or **real audited 1080p B-roll** |
+| Silicon GPUs, wafers, chip packages, server blade stacks, precision hardware cutaways | Pastel clay studio (`architectural_maquette`) | **`Sculta` + `sculta_stage.html v3.0`** in **`dark_silicon`** or **`coldfusion_exploded`** with procedural PBR textures & reflective floor lattice! |
+| Neural networks, tensor volumes, attention layers, scaling manifolds | Chunky opaque colored cubes | **`Sculta` + `welch_tensor`** (pitch-black void + translucent wireframe volumes + glowing internal activation point clouds, Welch Labs `00:21`!) OR **`ZEM.drawWelchLabsExplainer`**! |
+| Research papers, code logs, leaked messages, archival evidence | Flat static slides | **LEMMiNO 3D Archival Drift** (`ZEM.drawLemminoArchivalDrift`) or **Vox Macro Paper Zoom** (`ZEM.drawVoxPaperZoom`)! |
 
 ---
 
-## 3. `Sculta-Pipe` Syntax & Modeling Hygiene
-- Always compile via `sculta eval --strict --scene` (`WT=ok NM=0`).
-- **List Comprehensions:** Use a SINGLE `for i in range(n)` loop with `i % cols` and `floor(i / cols)` (nested `for ... for ...` is unsupported).
-- **Curved Ribbons & Ramps:** Prefer sliced `torus(...)` or multi-segment extruded `loft` / `sweep` over tight-radius `arc_tube(...)`.
-- **Distinct Part Names:** Give every animatable element its own top-level variable name (no leading `_`), because `sculta_stage.html` animates parts directly by their `.sculta` variable name!
-- **Preview First, Render at `24 fps`:**
+## 2. Four New `v3.0` Dark Cinema Studio Presets (`shot.bg`)
+Every `v3.0` dark preset automatically synthesizes **procedural PBR Canvas roughness & bump micro-textures** (etched silicon wafer circuitry for `die`/`chip`/`wafer`/`pcb`/`core`/`board` parts; brushed anodized metal for chassis/frames), adds **drifting atmospheric motes**, **precision technical registration crosshairs**, and **subtle 35mm organic film grain**:
+
+1. **`"dark_silicon"`** *(ColdFusion `00:21` & Johnny Harris `00:27`)*:
+   - Obsidian `#04070D` void + glossy reflective micro-etched floor + luminous particle dot lattice directly underneath the floating hardware + amber/cyan specular rim lighting!
+2. **`"welch_tensor"`** *(Welch Labs `00:21` AlexNet tensor volumes)*:
+   - Pure pitch-black `#020408` void + translucent glass wireframe neural blocks (`opacity: 0.16`) + crisp luminous edges (`0.68`) + **automatic internal glowing activation point cloud** rendered inside every mesh's bounding volume!
+3. **`"coldfusion_exploded"`** *(ColdFusion `00:45` exploded GPU)*:
+   - High-contrast dark hardware void built for multi-layer `move` animations (`delta: [0, +1.2, 0]`, `[0, -1.2, 0]`) separating PCB, silicon die, HBM memory stacks, and heatsink in mid-air!
+4. **`"lemmino_void"`** *(LEMMiNO `Cicada 3301`)*:
+   - Deep charcoal `#050608` void + single dramatic overhead key pool + subtle red/silver rim accent + slow dust motes.
+
+---
+
+## 3. High-Precision Hardware Modeling Rules (`Sculta-Pipe`)
+To ensure even precision hardware looks museum-grade (never blocky):
+- **Add Fine Multi-Tier Detail:** Never leave a chip as 1 box! Layer: dark matte organic substrate PCB → micro-beveled metallic heatspreader frame → recessed glowing central silicon die → surrounding HBM memory stack arrays (`for i in range(8)`) → perimeter micro-capacitor rings (`for i in range(24)`).
+- **Name Every Layer for Exploded/Pulse Motion:** e.g. `pcb_substrate`, `silicon_die`, `hbm_stacks`, `capacitor_ring`, `heatsink_shroud`, `interconnect_bus` — then animate them with `move` (exploded view) and `pulse_emissive` (active compute/data flow!).
+- **Strict Visual Gate:** Always run `--preview` and inspect EVERY PNG with `read_file`. If ANY frame looks simplistic, pastel, or toy-like, reject it immediately!
 ```powershell
 node "<skill_dir>/scripts/sculta_render_3d.mjs" --project "<project>" --preview
 node "<skill_dir>/scripts/sculta_render_3d.mjs" --project "<project>" --fps 24
