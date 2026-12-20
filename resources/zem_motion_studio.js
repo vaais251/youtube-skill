@@ -1380,7 +1380,7 @@ export const ZEM = {
       ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
       ctx.fillStyle = 'rgba(11, 18, 28, 0.90)';
       ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.shadowColor = 'transparent';
       ctx.strokeStyle = era.highlight ? col : 'rgba(148,163,184,0.22)';
       ctx.lineWidth = era.highlight ? 2.2 : 1.2;
       ctx.stroke();
@@ -1518,7 +1518,7 @@ export const ZEM = {
     ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 64; ctx.shadowOffsetY = 24;
     ctx.fillStyle = opts.cardBg || '#080B10';
     ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
-    ctx.shadowBlur = 0;
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.shadowColor = 'transparent';
 
     // Crisp LEMMiNO 2px stark white border
     ctx.strokeStyle = 'rgba(248,250,252,0.88)';
@@ -1615,7 +1615,7 @@ export const ZEM = {
     ctx.shadowColor = 'rgba(0,0,0,0.72)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
     ctx.fillStyle = '#F4F2EC';
     ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
-    ctx.shadowBlur = 0;
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.shadowColor = 'transparent';
 
     // Subtle paper grain / hairline margin
     ctx.strokeStyle = 'rgba(20, 25, 30, 0.14)';
@@ -2234,9 +2234,9 @@ export const ZEM = {
         }
       }
       const gpuOps = Math.floor(Math.max(0, t - 0.6) * 288 * 14);
-      ctx.textAlign = 'left'; ctx.font = `700 22px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#38BDF8';
-      ctx.fillText(`PARALLEL MATRIX OPS: ${gpuOps.toLocaleString()}`, rightX + 28, topY + 556);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#2DD4BF';
+      ctx.textAlign = 'left'; ctx.font = `700 20px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#38BDF8';
+      ctx.fillText(`GPU OPS: ${gpuOps.toLocaleString()}`, rightX + 28, topY + 556);
+      ctx.textAlign = 'right'; ctx.font = `700 18px ${ZEM.FONT_MONO}`; ctx.fillStyle = '#2DD4BF';
       ctx.fillText('ALEXNET 2012: 2× GTX 580 • ERROR 26.2% → 15.3%', rightX + 872, topY + 556);
       ctx.restore();
     } else if (mode === 'self_attention') {
